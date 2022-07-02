@@ -11,7 +11,7 @@ from data import ECOMMERCE_SITES
 daraz = ECOMMERCE_SITES.get("Daraz")
 
 
-def get_price_from_daraz(driver, product_name, ecommerce_site=daraz):
+def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     """
     > The function takes in a webdriver object, an ecommerce site and a product name as input and returns the price of
     the product

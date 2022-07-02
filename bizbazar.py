@@ -13,7 +13,7 @@ from utils import get_digits
 bizbazar = ECOMMERCE_SITES.get("Bizbazar")
 
 
-def get_price_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
+def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
     """
     > The function takes a webdriver, an ecommerce site, and a product name as
     arguments and returns the price of the product.

@@ -1,4 +1,6 @@
 # A list of products that we want to search for.
+from enum import Enum
+
 PRODUCT_NAME_LIST = [
     'Lightweight Travel Portable Shoes Organizer Shoe Bag Pouch Storage Bag',
     'Baseus GAMO One-Handed Gaming Keyboard Black',
@@ -16,4 +18,16 @@ ECOMMERCE_SITES = {
     'Hamrobazar': 'https://hamrobazaar.com/',
 }
 
-__all__ = ['PRODUCT_NAME_LIST', 'ECOMMERCE_SITES', ]
+
+class Site(Enum):
+    DARAZ = "Daraz"
+    BIZBAZAR = "Bizbazar"
+    SASTODEAL = "Sastodeal"
+
+    def __str__(self):
+        return self.value
+
+
+__all__ = ['PRODUCT_NAME_LIST', 'ECOMMERCE_SITES', 'Site']
+
+

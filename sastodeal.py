@@ -9,7 +9,7 @@ from data import ECOMMERCE_SITES
 sastodeal = ECOMMERCE_SITES.get("Sastodeal")
 
 
-def get_price_from_sastodeal(driver, product_name, ecommerce_site=sastodeal):
+def get_data_from_sastodeal(driver, product_name, ecommerce_site=sastodeal):
     """
     This function takes in a webdriver, an ecommerce site, and a product name,
     and returns the price of the product on the ecommerce site.
