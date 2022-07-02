@@ -4,6 +4,7 @@ from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
+import time
 
 
 def get_price_from_daraz(driver, ecommerce_site, product_name):
@@ -51,11 +52,72 @@ def get_price_from_daraz(driver, ecommerce_site, product_name):
     # Notice that a dot is prepended to the XPATH string for relative Xpath.
     first_box = grid_box_el.find_element(By.XPATH, './/div[starts-with(@class, "box--")]')
     price_span_el = first_box.find_element(By.XPATH, './/span[starts-with(@class, "currency--")]')
+    price = None
     try:
         # Convert price to float
         price = price_span_el.text.split()
         ic(f"Price from Daraz: {price}")
-        return price
     except ValueError:
         ic("ValueError: price is not a float")
-    return None
+
+    # Fetch the anchor tag from the first box
+    anchor_tag_el = first_box.find_element(By.XPATH, './/a')
+    # Get the href attribute of the anchor tag
+    href_attribute = anchor_tag_el.get_attribute('href')
+    ic(f"Href attribute: {href_attribute}")
+    driver.get(href_attribute)
+
+    # Vendor name
+    # Wait until the element appears
+    seller_name = None
+    try:
+        wait.until(
+            EC.visibility_of_element_located(
+                (By.XPATH,
+                 f'//div[starts-with(@class, "seller-name__detail")]')))
+        # Find element by XPATH
+        seller_name_el = driver.find_element(By.XPATH, '//div[starts-with(@class, "seller-name__detail")]')
+        seller_name = seller_name_el.text
+        ic(f"Seller name: {seller_name}")
+    except TimeoutException:
+        ic("Vendor Name Loading took too much time!")
+
+    # Simluate mouse scrolling
+    driver.execute_script("window.scrollTo(0, 1000);")
+
+    # Average rating
+    # Wait until the element appears
+    average_rating = None
+    try:
+        wait.until(
+            EC.visibility_of_element_located(
+                (By.XPATH, '//div[starts-with(@class, "score")]')))
+        # Find element by XPATH
+        average_rating_el = driver.find_element(By.XPATH, '//div[starts-with(@class, "score")]')
+        average_rating = average_rating_el.text
+        ic(f"Average rating: {average_rating}")
+    except TimeoutException:
+        ic("Average Rating Loading took too much time!")
+
+    # Number of reviews
+    # Wait until the element appears
+    number_of_reviews = None
+    try:
+        wait.until(
+            EC.visibility_of_element_located(
+                (By.XPATH,
+                 f'//div[starts-with(@class, "count")]')))
+        # Find element by XPATH
+        number_of_reviews_el = driver.find_element(By.XPATH, '//div[starts-with(@class, "count")]')
+        number_of_reviews = number_of_reviews_el.text
+        ic(f"Number of reviews: {number_of_reviews}")
+    except TimeoutException:
+        ic("Number of Reviews Loading took too much time!")
+
+    return {
+        'price': price,
+        'seller_name': seller_name,
+        'average_rating': average_rating,
+        'number_of_reviews': number_of_reviews,
+        'search_count': search_count
+    }

@@ -65,3 +65,7 @@ def get_price_from_bizbazar(driver, ecommerce_site, product_name):
     except ValueError:
         ic("ValueError: price is not a float")
     return None
+
+
+# Open in multiple tabs
+# https://www.geeksforgeeks.org/python-opening-multiple-tabs-using-selenium/
