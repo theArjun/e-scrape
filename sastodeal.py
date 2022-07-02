@@ -20,13 +20,15 @@ def get_price_from_sastodeal(driver, ecommerce_site, product_name):
     url_param = product_name.replace(' ', '+')
     search_url = ecommerce_site.format(url_param)
 
+    ic(f"Search URL: {search_url}")
+
     driver.get(search_url)
 
     search_result_class_name = 'search results'
     try:
         wait = WebDriverWait(driver, 10)
         wait.until(
-            EC.element_to_be_clickable(
+            EC.visibility_of_element_located(
                 (By.CLASS_NAME, search_result_class_name)))
         # Find element by class name
         search_result_el = driver.find_element(By.CLASS_NAME, search_result_class_name)

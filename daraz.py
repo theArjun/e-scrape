@@ -1,3 +1,5 @@
+import warnings
+
 from icecream import ic
 from selenium.common import TimeoutException
 from selenium.webdriver import Keys
@@ -33,7 +35,6 @@ def get_price_from_daraz(driver, ecommerce_site, product_name):
             EC.element_to_be_clickable(
                 (By.XPATH,
                  f'//div[starts-with(@class, "{grid_item_class}")]')))
-
     except TimeoutException:
         ic("Loading took too much time!")
 
@@ -58,7 +59,7 @@ def get_price_from_daraz(driver, ecommerce_site, product_name):
         price = price_span_el.text.split()
         ic(f"Price from Daraz: {price}")
     except ValueError:
-        ic("ValueError: price is not a float")
+        warnings.warn("ValueError: price is not a float", source='daraz.py')
 
     # Fetch the anchor tag from the first box
     anchor_tag_el = first_box.find_element(By.XPATH, './/a')
@@ -80,7 +81,7 @@ def get_price_from_daraz(driver, ecommerce_site, product_name):
         seller_name = seller_name_el.text
         ic(f"Seller name: {seller_name}")
     except TimeoutException:
-        ic("Vendor Name Loading took too much time!")
+        warnings.warn("TimeoutException: seller_name_el is not found", source='daraz.py')
 
     # Simluate mouse scrolling
     driver.execute_script("window.scrollTo(0, 1000);")
@@ -97,7 +98,7 @@ def get_price_from_daraz(driver, ecommerce_site, product_name):
         average_rating = average_rating_el.text
         ic(f"Average rating: {average_rating}")
     except TimeoutException:
-        ic("Average Rating Loading took too much time!")
+        warnings.warn("Average rating loading took too much time!", source="daraz.py")
 
     # Number of reviews
     # Wait until the element appears
@@ -112,7 +113,7 @@ def get_price_from_daraz(driver, ecommerce_site, product_name):
         number_of_reviews = number_of_reviews_el.text
         ic(f"Number of reviews: {number_of_reviews}")
     except TimeoutException:
-        ic("Number of Reviews Loading took too much time!")
+        warnings.warn("Number of reviews Loading took too much time!", source='daraz.py')
 
     return {
         'price': price,
