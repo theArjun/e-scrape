@@ -4,11 +4,15 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
+from data import ECOMMERCE_SITES
 
-def get_price_from_sastodeal(driver, ecommerce_site, product_name):
+sastodeal = ECOMMERCE_SITES.get("Sastodeal")
+
+
+def get_price_from_sastodeal(driver, product_name, ecommerce_site=sastodeal):
     """
-    This function takes in a webdriver, an ecommerce site, and a product name, and returns the price of the product on the
-    ecommerce site.
+    This function takes in a webdriver, an ecommerce site, and a product name,
+    and returns the price of the product on the ecommerce site.
 
     :param driver: the webdriver object
     :param ecommerce_site: The name of the ecommerce site you want to scrape
@@ -31,7 +35,8 @@ def get_price_from_sastodeal(driver, ecommerce_site, product_name):
             EC.visibility_of_element_located(
                 (By.CLASS_NAME, search_result_class_name)))
         # Find element by class name
-        search_result_el = driver.find_element(By.CLASS_NAME, search_result_class_name)
+        search_result_el = driver.find_element(By.CLASS_NAME,
+                                               search_result_class_name)
         ic(search_result_el.text)
     except NoSuchElementException:
         ic("NoSuchElementException: search_result_el is not found")

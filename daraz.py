@@ -1,15 +1,17 @@
 import warnings
-
+from datetime import datetime
 from icecream import ic
 from selenium.common import TimeoutException
-from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
-import time
+
+from data import ECOMMERCE_SITES
+
+daraz = ECOMMERCE_SITES.get("Daraz")
 
 
-def get_price_from_daraz(driver, ecommerce_site, product_name):
+def get_price_from_daraz(driver, product_name, ecommerce_site=daraz):
     """
     > The function takes in a webdriver object, an ecommerce site and a product name as input and returns the price of
     the product
@@ -18,15 +20,8 @@ def get_price_from_daraz(driver, ecommerce_site, product_name):
     :param ecommerce_site: The URL of the ecommerce site you want to scrape
     :param product_name: The name of the product you want to search for
     """
-    driver.get(ecommerce_site)
+    driver.get(ecommerce_site.format(product_name))
     wait = WebDriverWait(driver, 10)
-    wait.until(
-        EC.element_to_be_clickable(
-            (By.XPATH, '//*[@id="q"]'))).click()
-    # Find element by ID
-    input_box = driver.find_element(By.ID, 'q')
-    input_box.send_keys(product_name)
-    input_box.send_keys(Keys.ENTER)
 
     # Wait until the element appears
     try:
@@ -41,18 +36,25 @@ def get_price_from_daraz(driver, ecommerce_site, product_name):
     # Find element by XPATH
     total_element_displayed_xpath_starts_with = ' tips--'
     total_element_displayed_el = driver.find_element(
-        By.XPATH, f'//div[starts-with(@class, "{total_element_displayed_xpath_starts_with}")]')
+        By.XPATH,
+        f'//div[starts-with(@class, "{total_element_displayed_xpath_starts_with}")]')
     tips_text = total_element_displayed_el.text
 
     # Get total search count
-    search_count = [int(word) for word in tips_text.split() if word.isdigit()][0]
+    search_count = [int(word) for word in tips_text.split() if word.isdigit()][
+        0]
     ic(f"Search count: {search_count}")
+
+    if search_count == 0:
+        return None
 
     grid_box_el = driver.find_element(By.XPATH,
                                       '//div[starts-with(@class, "gridItem--")]')
     # Notice that a dot is prepended to the XPATH string for relative Xpath.
-    first_box = grid_box_el.find_element(By.XPATH, './/div[starts-with(@class, "box--")]')
-    price_span_el = first_box.find_element(By.XPATH, './/span[starts-with(@class, "currency--")]')
+    first_box = grid_box_el.find_element(By.XPATH,
+                                         './/div[starts-with(@class, "box--")]')
+    price_span_el = first_box.find_element(By.XPATH,
+                                           './/span[starts-with(@class, "currency--")]')
     price = None
     try:
         # Convert price to float
@@ -77,11 +79,13 @@ def get_price_from_daraz(driver, ecommerce_site, product_name):
                 (By.XPATH,
                  f'//div[starts-with(@class, "seller-name__detail")]')))
         # Find element by XPATH
-        seller_name_el = driver.find_element(By.XPATH, '//div[starts-with(@class, "seller-name__detail")]')
+        seller_name_el = driver.find_element(By.XPATH,
+                                             '//div[starts-with(@class, "seller-name__detail")]')
         seller_name = seller_name_el.text
         ic(f"Seller name: {seller_name}")
     except TimeoutException:
-        warnings.warn("TimeoutException: seller_name_el is not found", source='daraz.py')
+        warnings.warn("TimeoutException: seller_name_el is not found",
+                      source='daraz.py')
 
     # Simluate mouse scrolling
     driver.execute_script("window.scrollTo(0, 1000);")
@@ -94,11 +98,13 @@ def get_price_from_daraz(driver, ecommerce_site, product_name):
             EC.visibility_of_element_located(
                 (By.XPATH, '//div[starts-with(@class, "score")]')))
         # Find element by XPATH
-        average_rating_el = driver.find_element(By.XPATH, '//div[starts-with(@class, "score")]')
+        average_rating_el = driver.find_element(By.XPATH,
+                                                '//div[starts-with(@class, "score")]')
         average_rating = average_rating_el.text
         ic(f"Average rating: {average_rating}")
     except TimeoutException:
-        warnings.warn("Average rating loading took too much time!", source="daraz.py")
+        warnings.warn("Average rating loading took too much time!",
+                      source="daraz.py")
 
     # Number of reviews
     # Wait until the element appears
@@ -109,16 +115,22 @@ def get_price_from_daraz(driver, ecommerce_site, product_name):
                 (By.XPATH,
                  f'//div[starts-with(@class, "count")]')))
         # Find element by XPATH
-        number_of_reviews_el = driver.find_element(By.XPATH, '//div[starts-with(@class, "count")]')
+        number_of_reviews_el = driver.find_element(By.XPATH,
+                                                   '//div[starts-with(@class, "count")]')
         number_of_reviews = number_of_reviews_el.text
         ic(f"Number of reviews: {number_of_reviews}")
     except TimeoutException:
-        warnings.warn("Number of reviews Loading took too much time!", source='daraz.py')
+        warnings.warn("Number of reviews Loading took too much time!",
+                      source='daraz.py')
 
     return {
         'price': price,
-        'seller_name': seller_name,
-        'average_rating': average_rating,
-        'number_of_reviews': number_of_reviews,
-        'search_count': search_count
+        'vendor_name': seller_name,
+        'ratings': average_rating,
+        'reviews_count': number_of_reviews,
+        'search_count': search_count,
+        'name': product_name,
+        'accessed_timestamp': datetime.now(),
+        'accessed_url': driver.current_url,
+
     }
