@@ -7,7 +7,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
 from data import ECOMMERCE_SITES
-
+from constants import TIMEOUT_WAIT
 daraz = ECOMMERCE_SITES.get("Daraz")
 
 
@@ -21,7 +21,7 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     :param product_name: The name of the product you want to search for
     """
     driver.get(ecommerce_site.format(product_name))
-    wait = WebDriverWait(driver, 10)
+    wait = WebDriverWait(driver, TIMEOUT_WAIT)
 
     # Wait until the element appears
     try:
@@ -88,7 +88,7 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
                       source='daraz.py')
 
     # Simluate mouse scrolling
-    driver.execute_script("window.scrollTo(0, 1000);")
+    driver.execute_script("window.scrollTo(0, TIMEOUT_WAIT00);")
 
     # Average rating
     # Wait until the element appears

@@ -23,5 +23,5 @@ if __name__ == '__main__':
         Site.SASTODEAL: get_data_from_sastodeal,
     }
 
-    print(SITE_MAPPINGS.get(Site.BIZBAZAR)(driver, product_six))
+    print(SITE_MAPPINGS.get(Site.SASTODEAL)(driver, product_six))
     time.sleep(20)

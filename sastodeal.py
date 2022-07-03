@@ -1,11 +1,11 @@
 from icecream import ic
-from selenium.common import NoSuchElementException
+from selenium.common import NoSuchElementException, TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
 from data import ECOMMERCE_SITES
-
+from constants import TIMEOUT_WAIT
 sastodeal = ECOMMERCE_SITES.get("Sastodeal")
 
 
@@ -30,7 +30,7 @@ def get_data_from_sastodeal(driver, product_name, ecommerce_site=sastodeal):
 
     search_result_class_name = 'search results'
     try:
-        wait = WebDriverWait(driver, 10)
+        wait = WebDriverWait(driver, TIMEOUT_WAIT)
         wait.until(
             EC.visibility_of_element_located(
                 (By.CLASS_NAME, search_result_class_name)))
@@ -39,4 +39,20 @@ def get_data_from_sastodeal(driver, product_name, ecommerce_site=sastodeal):
                                                search_result_class_name)
         ic(search_result_el.text)
     except NoSuchElementException:
+        message_class_name = 'message notice'
+        try:
+            wait = WebDriverWait(driver, TIMEOUT_WAIT)
+            wait.until(
+                EC.visibility_of_element_located(
+                    (By.CLASS_NAME, message_class_name)))
+            # Find element by class name
+            message_el = driver.find_element(By.CLASS_NAME,
+                                             message_class_name)
+            ic(message_el.text)
+        except NoSuchElementException:
+            ic("No results found")
+            return None
         ic("NoSuchElementException: search_result_el is not found")
+    except TimeoutException:
+        ic("TimeoutException: search_result_el is not found")
+        return None

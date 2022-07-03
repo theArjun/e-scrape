@@ -11,7 +11,7 @@ from data import ECOMMERCE_SITES
 from utils import get_digits
 
 bizbazar = ECOMMERCE_SITES.get("Bizbazar")
-
+from constants import TIMEOUT_WAIT
 
 def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
     """
@@ -28,7 +28,7 @@ def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
     url_param = product_name.replace(' ', '+')
     search_url = ecommerce_site.format(url_param)
     driver.get(search_url)
-    wait = WebDriverWait(driver, 10)
+    wait = WebDriverWait(driver, TIMEOUT_WAIT)
     try:
         wait.until(
             EC.visibility_of_element_located(
