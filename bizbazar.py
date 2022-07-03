@@ -13,6 +13,7 @@ from utils import get_digits
 bizbazar = ECOMMERCE_SITES.get("Bizbazar")
 from constants import TIMEOUT_WAIT
 
+
 def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
     """
     > The function takes a webdriver, an ecommerce site, and a product name as

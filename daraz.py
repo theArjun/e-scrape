@@ -1,13 +1,15 @@
 import warnings
 from datetime import datetime
+
 from icecream import ic
 from selenium.common import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
-from data import ECOMMERCE_SITES
 from constants import TIMEOUT_WAIT
+from data import ECOMMERCE_SITES
+
 daraz = ECOMMERCE_SITES.get("Daraz")
 
 

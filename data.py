@@ -29,5 +29,3 @@ class Site(Enum):
 
 
 __all__ = ['PRODUCT_NAME_LIST', 'ECOMMERCE_SITES', 'Site']
-
-

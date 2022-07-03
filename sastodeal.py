@@ -4,8 +4,9 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
-from data import ECOMMERCE_SITES
 from constants import TIMEOUT_WAIT
+from data import ECOMMERCE_SITES
+
 sastodeal = ECOMMERCE_SITES.get("Sastodeal")
 
 
