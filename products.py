@@ -11,7 +11,7 @@ def get_products_list(sheet_name, file_name):
     for index, row in df.iterrows():
         # Parse integer from is_done column
         try:
-            is_done = int(row['is_done'])
+            is_done = int(row.get('is_done', 0))
         except ValueError:
             continue
         # If the product is not read, then mark it as read

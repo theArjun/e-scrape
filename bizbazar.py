@@ -1,18 +1,20 @@
 import warnings
+from dataclasses import asdict
 from datetime import datetime
 
+from icecream import ic
 from selenium.common import TimeoutException
 from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
+from constants import TIMEOUT_WAIT
 from data import ECOMMERCE_SITES
+from interface import ProductData
 from utils import get_digits
 
 bizbazar = ECOMMERCE_SITES.get("Bizbazar")
-from constants import TIMEOUT_WAIT
-
 
 
 def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
@@ -29,6 +31,7 @@ def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
     # Replace the spaces with '+' sign.
     url_param = product_name.replace(' ', '+')
     search_url = ecommerce_site.format(url_param)
+    ic(search_url)
     driver.get(search_url)
     wait = WebDriverWait(driver, TIMEOUT_WAIT)
     try:
@@ -50,12 +53,14 @@ def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
         # Fetch the anchor tag from the first box.
         anchor_tag_el = first_box_el.find_element(By.TAG_NAME, 'a')
         reviews_count = get_product_reviews_count(driver, first_box_el)
-        # Click the anchor tag.
-        anchor_tag_el.click()
+        # Get the href of the anchor tag.
+        product_link = anchor_tag_el.get_attribute('href')
+        # Navigate to the href.
+        driver.get(product_link)
         # Wait for the price to load.
-
         price_xpath_starts_with = 'sec_discounted_price_'
-        wait.until(EC.visibility_of_element_located((By.XPATH, f'//*[starts-with(@id, "{price_xpath_starts_with}")]')))
+        wait.until(EC.visibility_of_element_located(
+            (By.XPATH, f'//*[starts-with(@id, "{price_xpath_starts_with}")]')))
 
         price = get_price_from_paginated_list(driver)
 
@@ -69,16 +74,17 @@ def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
 
         ratings = get_product_ratings(driver)
 
-        return {
-            "price": price,
-            "vendor_name": vendor_name,
-            "ratings": ratings,
-            "reviews_count": reviews_count,
-            "search_count": search_count,
-            "name": product_name,
-            "accessed_timestamp": datetime.now(),
-            "accessed_url": search_url,
-        }
+        product_data = ProductData(
+            name=product_name,
+            price=price,
+            vendor_name=vendor_name,
+            ratings=ratings,
+            reviews_count=reviews_count,
+            search_count=search_count,
+            accessed_timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            accessed_url=search_url
+        )
+        return asdict(product_data)
 
 
 def get_product_ratings(driver):
@@ -160,7 +166,8 @@ def get_price_from_paginated_list(driver):
     try:
         # Convert price to float
         price_text = price_span_el.text
-        before_decimal = price_text.split('.')[0] if '.' in price_text else price_text
+        before_decimal = price_text.split('.')[
+            0] if '.' in price_text else price_text
         price = get_digits(before_decimal)
         print(f'Price: {price}')
         return price

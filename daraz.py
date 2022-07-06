@@ -24,10 +24,11 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     :param ecommerce_site: The URL of the ecommerce site you want to scrape
     :param product_name: The name of the product you want to search for
     """
-    url = ecommerce_site.format(product_name)
-    ic(url)
+    url_param = product_name.replace(' ', '+')
+    search_url = ecommerce_site.format(url_param)
+    ic(search_url)
     try:
-        driver.get(url)
+        driver.get(search_url)
     except WebDriverException:
         return None
     wait = WebDriverWait(driver, TIMEOUT_WAIT)
