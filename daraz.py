@@ -86,7 +86,6 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
             ratings=average_rating,
             reviews_count=number_of_reviews,
             search_count=search_count,
-            accessed_timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             accessed_url=href_attribute
         )
     except WebDriverException:

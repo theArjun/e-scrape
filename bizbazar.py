@@ -1,9 +1,8 @@
 import warnings
 from dataclasses import asdict
-from datetime import datetime
 
 from icecream import ic
-from selenium.common import TimeoutException
+from selenium.common import TimeoutException, WebDriverException
 from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
@@ -29,10 +28,13 @@ def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
     """
     # The product name contains spaces.
     # Replace the spaces with '+' sign.
+    product_data = ProductData(name=product_name)
     url_param = product_name.replace(' ', '+')
     search_url = ecommerce_site.format(url_param)
-    ic(search_url)
-    driver.get(search_url)
+    try:
+        driver.get(search_url)
+    except WebDriverException:
+        return asdict(product_data)
     wait = WebDriverWait(driver, TIMEOUT_WAIT)
     try:
         wait.until(
@@ -41,6 +43,7 @@ def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
                  '//*[@id="products_search_total_found_11"]')))
     except TimeoutException:
         warnings.warn("Loading took too much time!")
+        return asdict(product_data)
 
     search_count = get_search_counts(driver, product_name)
 
@@ -52,39 +55,34 @@ def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
                                            '//*[@data-ut2-load-more="first-item"]')
         # Fetch the anchor tag from the first box.
         anchor_tag_el = first_box_el.find_element(By.TAG_NAME, 'a')
-        reviews_count = get_product_reviews_count(driver, first_box_el)
+        product_data.reviews_count = get_product_reviews_count(driver,
+                                                               first_box_el)
         # Get the href of the anchor tag.
-        product_link = anchor_tag_el.get_attribute('href')
+        product_data.accessed_url = anchor_tag_el.get_attribute('href')
         # Navigate to the href.
-        driver.get(product_link)
+        try:
+            driver.get(product_data.accessed_url)
+        except WebDriverException:
+            return asdict(product_data)
         # Wait for the price to load.
         price_xpath_starts_with = 'sec_discounted_price_'
         wait.until(EC.visibility_of_element_located(
             (By.XPATH, f'//*[starts-with(@id, "{price_xpath_starts_with}")]')))
 
-        price = get_price_from_paginated_list(driver)
-
-        # Fetch the vendor name
-        vendor_name_el = driver.find_element(By.XPATH,
-                                             '//*[@class="ut2-vendor-block__name"]')
-        anchor_tag_vendor_name_el = vendor_name_el.find_element(By.TAG_NAME,
-                                                                'a')
-        vendor_name = anchor_tag_vendor_name_el.text
-        print(f"Vendor name: {vendor_name}")
-
-        ratings = get_product_ratings(driver)
-
-        product_data = ProductData(
-            name=product_name,
-            price=price,
-            vendor_name=vendor_name,
-            ratings=ratings,
-            reviews_count=reviews_count,
-            search_count=search_count,
-            accessed_timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            accessed_url=search_url
-        )
+        product_data.price = get_price_from_paginated_list(driver)
+        product_data.vendor_name = get_vendor_name(driver)
+        product_data.ratings = get_product_ratings(driver)
         return asdict(product_data)
+
+
+def get_vendor_name(driver):
+    # Fetch the vendor name
+    vendor_name_el = driver.find_element(By.XPATH,
+                                         '//*[@class="ut2-vendor-block__name"]')
+    anchor_tag_vendor_name_el = vendor_name_el.find_element(By.TAG_NAME, 'a')
+    vendor_name = anchor_tag_vendor_name_el.text
+    ic(f"Vendor name: {vendor_name}")
+    return vendor_name
 
 
 def get_product_ratings(driver):
@@ -102,7 +100,7 @@ def get_product_ratings(driver):
         average_rating_el = driver.find_element(By.XPATH,
                                                 f'//*[@class="{rating_xpath}"]')
         average_rating = average_rating_el.text
-        print(f"Average rating: {average_rating}")
+        ic(f"Average rating: {average_rating}")
     except NoSuchElementException:
         average_rating = "Not available"
     return average_rating
@@ -121,7 +119,7 @@ def get_product_reviews_count(driver, first_box):
         reviews_count_el = first_box.find_element(By.XPATH,
                                                   '//*[@class="cn-reviews"]')
         reviews_count = reviews_count_el.text
-        print(f"Reviews count: {reviews_count}")
+        ic(f"Reviews count: {reviews_count}")
         return reviews_count
     except NoSuchElementException:
         return 0
@@ -140,7 +138,7 @@ def get_search_counts(driver, product_name):
     search_count_el = driver.find_element(By.ID,
                                           'products_search_total_found_11')
     # Display content of search count el
-    print(product_name, search_count_el.text)
+    ic(product_name, search_count_el.text)
     # Fetch the text from the search count el
     search_count = search_count_el.text
     # Get the digit from the search count
@@ -169,7 +167,7 @@ def get_price_from_paginated_list(driver):
         before_decimal = price_text.split('.')[
             0] if '.' in price_text else price_text
         price = get_digits(before_decimal)
-        print(f'Price: {price}')
+        ic(f'Price: {price}')
         return price
     except ValueError:
         warnings.warn("ValueError: price_span_el.text is not a float",

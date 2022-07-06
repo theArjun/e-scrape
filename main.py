@@ -22,6 +22,7 @@ if __name__ == '__main__':
                                  'products/cscart_product_reviews.xlsx')
     daraz_data_list = []
     bizbazar_data_list = []
+    sastodeal_data_list = []
     for index, product in enumerate(products):
         # If the index is greater than 2, then break the loop.
         if index > 2:
