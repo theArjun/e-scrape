@@ -14,6 +14,7 @@ bizbazar = ECOMMERCE_SITES.get("Bizbazar")
 from constants import TIMEOUT_WAIT
 
 
+
 def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
     """
     > The function takes a webdriver, an ecommerce site, and a product name as
@@ -54,11 +55,8 @@ def get_data_from_bizbazar(driver, product_name, ecommerce_site=bizbazar):
         # Wait for the price to load.
 
         price_xpath_starts_with = 'sec_discounted_price_'
-        wait.until(
-            EC.visibility_of_element_located(
-                (By.XPATH,
-                 '//*[starts-with(@id, "{}")]'.format(
-                     price_xpath_starts_with))))
+        wait.until(EC.visibility_of_element_located((By.XPATH, f'//*[starts-with(@id, "{price_xpath_starts_with}")]')))
+
         price = get_price_from_paginated_list(driver)
 
         # Fetch the vendor name
@@ -162,17 +160,14 @@ def get_price_from_paginated_list(driver):
     try:
         # Convert price to float
         price_text = price_span_el.text
-        if '.' in price_text:
-            before_decimal = price_text.split('.')[0]
-        else:
-            before_decimal = price_text
+        before_decimal = price_text.split('.')[0] if '.' in price_text else price_text
         price = get_digits(before_decimal)
-        print('Price: {}'.format(price))
+        print(f'Price: {price}')
         return price
     except ValueError:
         warnings.warn("ValueError: price_span_el.text is not a float",
                       source="bizbazar.py")
-    return None
+        return None
 
 # Open in multiple tabs
 # https://www.geeksforgeeks.org/python-opening-multiple-tabs-using-selenium/

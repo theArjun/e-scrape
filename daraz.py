@@ -1,28 +1,35 @@
 import warnings
+from dataclasses import asdict
 from datetime import datetime
 
 from icecream import ic
-from selenium.common import TimeoutException
+from selenium.common import TimeoutException, WebDriverException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants import TIMEOUT_WAIT
 from data import ECOMMERCE_SITES
+from interface import ProductData
 
 daraz = ECOMMERCE_SITES.get("Daraz")
 
 
 def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     """
-    > The function takes in a webdriver object, an ecommerce site and a product name as input and returns the price of
-    the product
+    > The function takes in a webdriver object, an ecommerce site and a product
+    name as input and returns the price of the product
 
     :param driver: The webdriver object that you created in the previous step
     :param ecommerce_site: The URL of the ecommerce site you want to scrape
     :param product_name: The name of the product you want to search for
     """
-    driver.get(ecommerce_site.format(product_name))
+    url = ecommerce_site.format(product_name)
+    ic(url)
+    try:
+        driver.get(url)
+    except WebDriverException:
+        return None
     wait = WebDriverWait(driver, TIMEOUT_WAIT)
 
     # Wait until the element appears
@@ -34,6 +41,8 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
                  f'//div[starts-with(@class, "{grid_item_class}")]')))
     except TimeoutException:
         ic("Loading took too much time!")
+    except WebDriverException:
+        ic("WebDriverException: Loading took too much time!")
 
     # Find element by XPATH
     total_element_displayed_xpath_starts_with = ' tips--'
@@ -55,6 +64,40 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     # Notice that a dot is prepended to the XPATH string for relative Xpath.
     first_box = grid_box_el.find_element(By.XPATH,
                                          './/div[starts-with(@class, "box--")]')
+    price = get_price_from_paginated_list(first_box)
+
+    # Fetch the anchor tag from the first box
+    anchor_tag_el = first_box.find_element(By.XPATH, './/a')
+    # Get the href attribute of the anchor tag
+    href_attribute = anchor_tag_el.get_attribute('href')
+    ic(f"Href attribute: {href_attribute}")
+    try:
+        driver.get(href_attribute)
+        seller_name = get_seller_name(driver, wait)
+        # Simluate mouse scrolling
+        driver.execute_script("window.scrollTo(0, 1000);")
+        average_rating = get_average_rating(driver, wait)
+        number_of_reviews = get_number_of_reviews(driver, wait)
+        product_data = ProductData(
+            name=product_name,
+            price=price,
+            vendor_name=seller_name,
+            ratings=average_rating,
+            reviews_count=number_of_reviews,
+            search_count=search_count,
+            accessed_timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            accessed_url=href_attribute
+        )
+    except WebDriverException:
+        product_data = ProductData(
+            name=product_name,
+            price=price,
+        )
+
+    return asdict(product_data)
+
+
+def get_price_from_paginated_list(first_box):
     price_span_el = first_box.find_element(By.XPATH,
                                            './/span[starts-with(@class, "currency--")]')
     price = None
@@ -64,22 +107,17 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
         ic(f"Price from Daraz: {price}")
     except ValueError:
         warnings.warn("ValueError: price is not a float", source='daraz.py')
+    return price
 
-    # Fetch the anchor tag from the first box
-    anchor_tag_el = first_box.find_element(By.XPATH, './/a')
-    # Get the href attribute of the anchor tag
-    href_attribute = anchor_tag_el.get_attribute('href')
-    ic(f"Href attribute: {href_attribute}")
-    driver.get(href_attribute)
 
+def get_seller_name(driver, wait):
     # Vendor name
     # Wait until the element appears
     seller_name = None
     try:
-        wait.until(
-            EC.visibility_of_element_located(
-                (By.XPATH,
-                 f'//div[starts-with(@class, "seller-name__detail")]')))
+        wait.until(EC.visibility_of_element_located(
+            (By.XPATH, '//div[starts-with(@class, "seller-name__detail")]')))
+
         # Find element by XPATH
         seller_name_el = driver.find_element(By.XPATH,
                                              '//div[starts-with(@class, "seller-name__detail")]')
@@ -88,10 +126,10 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     except TimeoutException:
         warnings.warn("TimeoutException: seller_name_el is not found",
                       source='daraz.py')
+    return seller_name
 
-    # Simluate mouse scrolling
-    driver.execute_script("window.scrollTo(0, TIMEOUT_WAIT00);")
 
+def get_average_rating(driver, wait):
     # Average rating
     # Wait until the element appears
     average_rating = None
@@ -107,15 +145,17 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     except TimeoutException:
         warnings.warn("Average rating loading took too much time!",
                       source="daraz.py")
+    return average_rating
 
+
+def get_number_of_reviews(driver, wait):
     # Number of reviews
     # Wait until the element appears
     number_of_reviews = None
     try:
-        wait.until(
-            EC.visibility_of_element_located(
-                (By.XPATH,
-                 f'//div[starts-with(@class, "count")]')))
+        wait.until(EC.visibility_of_element_located(
+            (By.XPATH, '//div[starts-with(@class, "count")]')))
+
         # Find element by XPATH
         number_of_reviews_el = driver.find_element(By.XPATH,
                                                    '//div[starts-with(@class, "count")]')
@@ -124,15 +164,4 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     except TimeoutException:
         warnings.warn("Number of reviews Loading took too much time!",
                       source='daraz.py')
-
-    return {
-        'price': price,
-        'vendor_name': seller_name,
-        'ratings': average_rating,
-        'reviews_count': number_of_reviews,
-        'search_count': search_count,
-        'name': product_name,
-        'accessed_timestamp': datetime.now(),
-        'accessed_url': driver.current_url,
-
-    }
+    return number_of_reviews
