@@ -1,11 +1,15 @@
+from dataclasses import asdict
+
 from icecream import ic
-from selenium.common import NoSuchElementException, TimeoutException
+from selenium.common import NoSuchElementException, TimeoutException, \
+    WebDriverException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants import TIMEOUT_WAIT
 from data import ECOMMERCE_SITES
+from interface import ProductData
 
 sastodeal = ECOMMERCE_SITES.get("Sastodeal")
 
@@ -22,12 +26,14 @@ def get_data_from_sastodeal(driver, product_name, ecommerce_site=sastodeal):
 
     # The product name contains spaces.
     # Replace the spaces with '+' sign.
+    product_data = ProductData(name=product_name)
     url_param = product_name.replace(' ', '+')
     search_url = ecommerce_site.format(url_param)
-
     ic(f"Search URL: {search_url}")
-
-    driver.get(search_url)
+    try:
+        driver.get(search_url)
+    except WebDriverException:
+        return asdict(product_data)
 
     search_result_class_name = 'search results'
     try:
@@ -49,11 +55,30 @@ def get_data_from_sastodeal(driver, product_name, ecommerce_site=sastodeal):
             # Find element by class name
             message_el = driver.find_element(By.CLASS_NAME,
                                              message_class_name)
-            ic(message_el.text)
+            if 'No exact results' in message_el.text:
+                ic(message_el.text)
+                return asdict(product_data)
         except NoSuchElementException:
             ic("No results found")
-            return None
+            return asdict(product_data)
         ic("NoSuchElementException: search_result_el is not found")
     except TimeoutException:
         ic("TimeoutException: search_result_el is not found")
-        return None
+        return asdict(product_data)
+
+    # Sastodeal auto redirects to the product page, if exists.
+    # So, we need to get the url of the product page.
+    product_data.accessed_url = driver.current_url
+    product_data.price = get_price(driver)
+
+    return asdict(product_data)
+
+
+def get_price(driver):
+    # Get the price of the product.
+    price_id_starts_with = 'product-price-'
+    price_el = driver.find_element(By.XPATH, f'//*[starts-with(@id, '
+                                             f'"{price_id_starts_with}")]')
+    price = price_el.text
+    ic(f"Price: {price}")
+    return price
