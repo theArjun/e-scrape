@@ -32,8 +32,8 @@ if __name__ == '__main__':
     bizbazar_data_list = []
     sastodeal_data_list = []
     for index, product in enumerate(products):
-        # # If the index is greater than 2, then break the loop.
-        if index > 2:
+        # If the index is greater than 1000, then break the loop.
+        if index > 1000:
             break
         print(f'{index + 1}. {product}')
         daraz_data = SITE_MAPPINGS[Site.DARAZ](driver, product)
