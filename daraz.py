@@ -3,7 +3,7 @@ from dataclasses import asdict
 from datetime import datetime
 
 from icecream import ic
-from selenium.common import TimeoutException, WebDriverException
+from selenium.common import TimeoutException, WebDriverException, NoSuchElementException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
@@ -45,19 +45,22 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
         ic("WebDriverException: Loading took too much time!")
 
     # Find element by XPATH
-    total_element_displayed_xpath_starts_with = ' tips--'
-    total_element_displayed_el = driver.find_element(
-        By.XPATH,
-        f'//div[starts-with(@class, "{total_element_displayed_xpath_starts_with}")]')
-    tips_text = total_element_displayed_el.text
+    try:
+        total_element_displayed_xpath_starts_with = ' tips--'
+        total_element_displayed_el = driver.find_element(
+            By.XPATH,
+            f'//div[starts-with(@class, "{total_element_displayed_xpath_starts_with}")]')
+        tips_text = total_element_displayed_el.text
 
-    # Get total search count
-    search_count = [int(word) for word in tips_text.split() if word.isdigit()][
-        0]
-    ic(f"Search count: {search_count}")
+        # Get total search count
+        search_count = [int(word) for word in tips_text.split() if word.isdigit()][
+            0]
+        ic(f"Search count: {search_count}")
 
-    if search_count == 0:
-        return 'N/A'
+        if search_count == 0:
+            return 'N/A'
+    except NoSuchElementException:
+        return 'N/A'  
 
     grid_box_el = driver.find_element(By.XPATH,
                                       '//div[starts-with(@class, "gridItem--")]')

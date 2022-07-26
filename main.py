@@ -21,17 +21,27 @@ if __name__ == '__main__':
         # Iterate over the products.
         for index, row in product_data.iterrows():
             product = row['Product']
+            try:
+                bizbazar_price = float(row['Bizbazar'])
+            except ValueError:
+                bizbazar_price = None
             done = row['Done']
             if done == 1:
                 continue
             daraz_price = SITE_MAPPINGS[Site.DARAZ](driver, product)
-            daraz_price = 'N/A' if daraz_price is None else daraz_price[1]
-            # Update the excel file.
-            # Update the Done column.
+            try:
+                daraz_price = float(daraz_price[1])
+            except (ValueError, IndexError):
+                daraz_price = None
+            if bizbazar_price is None or daraz_price is None or daraz_price == 0 or isinstance(daraz_price, str):
+                parity = 'N/A'
+            else:
+                parity = bizbazar_price / daraz_price * 100
+                parity = round(parity * 100, 2)
             product_data.at[index, 'Done'] = 1
-            # Update the Daraz price column.
             product_data.at[index, 'Daraz'] = daraz_price
-        product_data.to_excel('data/shrawan.xlsx', sheet_name='Default')
+            product_data.at[index, 'Parity'] = parity
+            product_data.to_excel('data/shrawan.xlsx', sheet_name='Default')
         driver.quit()
     except KeyboardInterrupt:
         product_data.to_excel('data/shrawan.xlsx', sheet_name='Default')
