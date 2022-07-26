@@ -74,17 +74,11 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     ic(f"Href attribute: {href_attribute}")
     try:
         driver.get(href_attribute)
-        seller_name = get_seller_name(driver, wait)
         # Simluate mouse scrolling
         driver.execute_script("window.scrollTo(0, 1000);")
-        average_rating = get_average_rating(driver, wait)
-        number_of_reviews = get_number_of_reviews(driver, wait)
         product_data = ProductData(
             name=product_name,
             price=price,
-            vendor_name=seller_name,
-            ratings=average_rating,
-            reviews_count=number_of_reviews,
             search_count=search_count,
             accessed_url=href_attribute
         )
@@ -110,58 +104,7 @@ def get_price_from_paginated_list(first_box):
     return price
 
 
-def get_seller_name(driver, wait):
-    # Vendor name
-    # Wait until the element appears
-    seller_name = None
-    try:
-        wait.until(EC.visibility_of_element_located(
-            (By.XPATH, '//div[starts-with(@class, "seller-name__detail")]')))
-
-        # Find element by XPATH
-        seller_name_el = driver.find_element(By.XPATH,
-                                             '//div[starts-with(@class, "seller-name__detail")]')
-        seller_name = seller_name_el.text
-        ic(f"Seller name: {seller_name}")
-    except TimeoutException:
-        warnings.warn("TimeoutException: seller_name_el is not found",
-                      source='daraz.py')
-    return seller_name
 
 
-def get_average_rating(driver, wait):
-    # Average rating
-    # Wait until the element appears
-    average_rating = None
-    try:
-        wait.until(
-            EC.visibility_of_element_located(
-                (By.XPATH, '//div[starts-with(@class, "score")]')))
-        # Find element by XPATH
-        average_rating_el = driver.find_element(By.XPATH,
-                                                '//div[starts-with(@class, "score")]')
-        average_rating = average_rating_el.text
-        ic(f"Average rating: {average_rating}")
-    except TimeoutException:
-        warnings.warn("Average rating loading took too much time!",
-                      source="daraz.py")
-    return average_rating
 
 
-def get_number_of_reviews(driver, wait):
-    # Number of reviews
-    # Wait until the element appears
-    number_of_reviews = None
-    try:
-        wait.until(EC.visibility_of_element_located(
-            (By.XPATH, '//div[starts-with(@class, "count")]')))
-
-        # Find element by XPATH
-        number_of_reviews_el = driver.find_element(By.XPATH,
-                                                   '//div[starts-with(@class, "count")]')
-        number_of_reviews = number_of_reviews_el.text
-        ic(f"Number of reviews: {number_of_reviews}")
-    except TimeoutException:
-        warnings.warn("Number of reviews Loading took too much time!",
-                      source='daraz.py')
-    return number_of_reviews

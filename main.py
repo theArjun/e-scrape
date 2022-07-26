@@ -1,11 +1,9 @@
 import pandas as pd
 
-from bizbazar import get_data_from_bizbazar
 from browser_driver import get_driver
 from daraz import get_data_from_daraz
 from data import Site
 from products import get_products_list
-from sastodeal import get_data_from_sastodeal
 
 
 def save_to_excel(data_list, excel_file_name, sheet_name):
@@ -22,15 +20,11 @@ if __name__ == '__main__':
     driver = get_driver()
 
     SITE_MAPPINGS = {
-        Site.BIZBAZAR: get_data_from_bizbazar,
         Site.DARAZ: get_data_from_daraz,
-        Site.SASTODEAL: get_data_from_sastodeal,
     }
 
     products = get_products_list('list', 'products/list.xlsx')
     daraz_data_list = []
-    bizbazar_data_list = []
-    sastodeal_data_list = []
     for index, product in enumerate(products):
         # If the index is greater than 1000, then break the loop.
         if index > 1000:
@@ -38,13 +32,7 @@ if __name__ == '__main__':
         print(f'{index + 1}. {product}')
         daraz_data = SITE_MAPPINGS[Site.DARAZ](driver, product)
         daraz_data_list.append(daraz_data)
-        bizbazar_data = SITE_MAPPINGS[Site.BIZBAZAR](driver, product)
-        bizbazar_data_list.append(bizbazar_data)
-        sastodeal_data = SITE_MAPPINGS[Site.SASTODEAL](driver, product)
-        sastodeal_data_list.append(sastodeal_data)
 
     save_to_excel(daraz_data_list, 'products/daraz.xlsx', 'Daraz')
-    save_to_excel(bizbazar_data_list, 'products/bizbazar.xlsx', 'Bizbazar')
-    save_to_excel(sastodeal_data_list, 'products/sastodeal.xlsx', 'Sastodeal')
 
     driver.quit()

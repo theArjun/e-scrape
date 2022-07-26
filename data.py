@@ -12,20 +12,15 @@ PRODUCT_NAME_LIST = [
 
 # A dictionary.
 ECOMMERCE_SITES = {
-    'Bizbazar': 'https://bizbazar.com.np/?match=all&subcats=Y&pcode_from_q=Y&pshort=Y&pfull=Y&pname=Y&pkeywords=Y&dispatch=products.search&search_performed=Y&q={}',
     'Daraz': 'https://www.daraz.com.np/catalog/?q={}&_keyori=ss&from=search_history',
-    'Sastodeal': 'https://www.sastodeal.com/catalogsearch/result/?q={}',
-    'Hamrobazar': 'https://hamrobazaar.com/',
 }
 
 
 class Site(Enum):
     DARAZ = "Daraz"
-    BIZBAZAR = "Bizbazar"
-    SASTODEAL = "Sastodeal"
 
     def __str__(self):
         return self.value
 
 
-__all__ = ['PRODUCT_NAME_LIST', 'ECOMMERCE_SITES', 'Site']
+__all__ = ['PRODUCT_NAME_LIST', 'ECOMMERCE_SITES', 'Site',]
