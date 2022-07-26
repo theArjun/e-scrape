@@ -26,7 +26,6 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     """
     url_param = product_name.replace(' ', '+')
     search_url = ecommerce_site.format(url_param)
-    ic(search_url)
     try:
         driver.get(search_url)
     except WebDriverException:
@@ -58,45 +57,20 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     ic(f"Search count: {search_count}")
 
     if search_count == 0:
-        return None
+        return 'N/A'
 
     grid_box_el = driver.find_element(By.XPATH,
                                       '//div[starts-with(@class, "gridItem--")]')
     # Notice that a dot is prepended to the XPATH string for relative Xpath.
     first_box = grid_box_el.find_element(By.XPATH,
                                          './/div[starts-with(@class, "box--")]')
-    price = get_price_from_paginated_list(first_box)
-
-    # Fetch the anchor tag from the first box
-    anchor_tag_el = first_box.find_element(By.XPATH, './/a')
-    # Get the href attribute of the anchor tag
-    href_attribute = anchor_tag_el.get_attribute('href')
-    ic(f"Href attribute: {href_attribute}")
-    try:
-        driver.get(href_attribute)
-        # Simluate mouse scrolling
-        driver.execute_script("window.scrollTo(0, 1000);")
-        product_data = ProductData(
-            name=product_name,
-            price=price,
-            search_count=search_count,
-            accessed_url=href_attribute
-        )
-    except WebDriverException:
-        product_data = ProductData(
-            name=product_name,
-            price=price,
-        )
-
-    return asdict(product_data)
-
+    return get_price_from_paginated_list(first_box)
 
 def get_price_from_paginated_list(first_box):
     price_span_el = first_box.find_element(By.XPATH,
                                            './/span[starts-with(@class, "currency--")]')
     price = None
     try:
-        # Convert price to float
         price = price_span_el.text.split()
         ic(f"Price from Daraz: {price}")
     except ValueError:
