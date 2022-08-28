@@ -7,14 +7,14 @@ from selenium.common import (
     WebDriverException,
 )
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support import expected_conditions as condition
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants import TIMEOUT_WAIT
 from data import ECOMMERCE_SITES
 
 
-daraz = ECOMMERCE_SITES.get("Daraz")
+daraz = ECOMMERCE_SITES.get('Daraz')
 
 
 def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
@@ -33,16 +33,15 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     except WebDriverException:
         return None
     wait = WebDriverWait(driver, TIMEOUT_WAIT)
-
     # Wait until the element appears
     try:
         grid_item_class = 'gridItem--'
         wait.until(
-            EC.element_to_be_clickable(
+            condition.element_to_be_clickable(
                 (By.XPATH,
                  f'//div[starts-with(@class, "{grid_item_class}")]')))
     except TimeoutException:
-        ic("Loading took too much time!")
+        ic('Loading took too much time!')
     except WebDriverException:
         ic("WebDriverException: Loading took too much time!")
 
@@ -57,7 +56,7 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
         # Get total search count
         search_count = [int(word) for word in tips_text.split() if word.isdigit()][
             0]
-        ic(f"Search count: {search_count}")
+        ic(f'Search count: {search_count}')
 
         if search_count == 0:
             return 'N/A'
@@ -78,7 +77,7 @@ def get_price_from_paginated_list(first_box):
     price = None
     try:
         price = price_span_el.text.split()
-        ic(f"Price from Daraz: {price}")
+        ic(f'Price from Daraz: {price}')
     except ValueError:
-        warnings.warn("ValueError: price is not a float", source='daraz.py')
+        warnings.warn('ValueError: price is not a float', source='daraz.py')
     return price
