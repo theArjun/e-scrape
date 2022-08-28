@@ -29,6 +29,8 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     url_param = product_name.replace(' ', '+')
     search_url = ecommerce_site.format(url_param)
     try:
+        # headers = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/39.0.2171.95 Safari/537.36',}
+        # response = requests.get(search_url, headers=headers)
         driver.get(search_url)
     except WebDriverException:
         return None
