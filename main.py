@@ -38,11 +38,10 @@ if __name__ == '__main__':
             product_data.at[index, 'Done'] = 1
             product_data.at[index, 'Daraz'] = daraz_price
             product_data.at[index, 'Parity'] = parity
-            # Remove the index from excel file.
-            product_data.drop(index, inplace=True)
-            product_data.to_excel('data/shrawan.xlsx', sheet_name='Default')
+            # Dont save index to excel file.
+            product_data.to_excel('data/shrawan.xlsx', sheet_name='Default', index=False)
         driver.quit()
     except KeyboardInterrupt:
-        product_data.to_excel('data/shrawan.xlsx', sheet_name='Default')
+        product_data.to_excel('data/shrawan.xlsx', sheet_name='Default', index=False)
         driver.quit()
         sys.exit(0)
