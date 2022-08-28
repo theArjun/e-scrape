@@ -17,7 +17,6 @@ def get_products_list(sheet_name, file_name):
         # If the product is not read, then mark it as read
         if is_done == 0:
             products.append(row['Product'])
-            pass
         else:
             continue
     return products

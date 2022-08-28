@@ -6,18 +6,15 @@ from data import Site
 from icecream import ic
 import os, sys
 
-
 if __name__ == '__main__':
+    driver = get_driver()
+    # Read from excel file.
+    product_data = pd.read_excel('data/shrawan.xlsx', sheet_name='Default')
+    # Getting the url of the website and the product name from the data.py file.
+    SITE_MAPPINGS = {
+        Site.DARAZ: get_data_from_daraz,
+    }
     try:
-        # Getting the url of the website and the product name from the data.py file.
-        driver = get_driver()
-
-        SITE_MAPPINGS = {
-            Site.DARAZ: get_data_from_daraz,
-        }
-
-        # Read from the excel file.
-        product_data = pd.read_excel('data/shrawan.xlsx', sheet_name='Default')
         # Iterate over the products.
         for index, row in product_data.iterrows():
             product = row['Product']
@@ -41,12 +38,11 @@ if __name__ == '__main__':
             product_data.at[index, 'Done'] = 1
             product_data.at[index, 'Daraz'] = daraz_price
             product_data.at[index, 'Parity'] = parity
+            # Remove the index from excel file.
+            product_data.drop(index, inplace=True)
             product_data.to_excel('data/shrawan.xlsx', sheet_name='Default')
         driver.quit()
     except KeyboardInterrupt:
         product_data.to_excel('data/shrawan.xlsx', sheet_name='Default')
         driver.quit()
-        try:
-            sys.exit(0)
-        except SystemExit:
-            os._exit(0)
+        sys.exit(0)
