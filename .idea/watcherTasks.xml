@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectTasksOptions">
+    <enabled-global>
+      <option value="yapf" />
+      <option value="flake8" />
+      <option value="isort" />
+    </enabled-global>
+  </component>
+</project>
