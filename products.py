@@ -2,6 +2,13 @@ import pandas as pd
 
 
 def get_products_list(sheet_name, file_name):
+    """
+    It reads the excel file and returns a list of products that are not read
+
+    :param sheet_name: The name of the sheet in the excel file
+    :param file_name: The name of the excel file
+    :return: A list of products
+    """
     # Load a excel file
     xl = pd.ExcelFile(file_name)
     # Fetch the sheet 'cscart_product_reviews'
