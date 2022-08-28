@@ -31,13 +31,12 @@ if __name__ == '__main__':
             except (ValueError, IndexError):
                 daraz_price = None
             if bizbazar_price is None or daraz_price is None or daraz_price == 0 or isinstance(daraz_price, str):
-                parity = 'N/A'
+                difference = 'N/A'
             else:
-                parity = bizbazar_price / daraz_price * 100
-                parity = round(parity * 100, 2)
+                difference = bizbazar_price - daraz_price
             product_data.at[index, 'Done'] = 1
             product_data.at[index, 'Daraz'] = daraz_price
-            product_data.at[index, 'Parity'] = parity
+            product_data.at[index, 'Difference'] = difference
             # Dont save index to excel file.
             product_data.to_excel('data/shrawan.xlsx', sheet_name='Default', index=False)
         driver.quit()

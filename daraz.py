@@ -1,16 +1,18 @@
 import warnings
-from dataclasses import asdict
-from datetime import datetime
 
 from icecream import ic
-from selenium.common import TimeoutException, WebDriverException, NoSuchElementException
+from selenium.common import (
+    NoSuchElementException,
+    TimeoutException,
+    WebDriverException,
+)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants import TIMEOUT_WAIT
 from data import ECOMMERCE_SITES
-from interface import ProductData
+
 
 daraz = ECOMMERCE_SITES.get("Daraz")
 
@@ -60,7 +62,7 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
         if search_count == 0:
             return 'N/A'
     except NoSuchElementException:
-        return 'N/A'  
+        return 'N/A'
 
     grid_box_el = driver.find_element(By.XPATH,
                                       '//div[starts-with(@class, "gridItem--")]')
@@ -68,6 +70,7 @@ def get_data_from_daraz(driver, product_name, ecommerce_site=daraz):
     first_box = grid_box_el.find_element(By.XPATH,
                                          './/div[starts-with(@class, "box--")]')
     return get_price_from_paginated_list(first_box)
+
 
 def get_price_from_paginated_list(first_box):
     price_span_el = first_box.find_element(By.XPATH,
@@ -79,9 +82,3 @@ def get_price_from_paginated_list(first_box):
     except ValueError:
         warnings.warn("ValueError: price is not a float", source='daraz.py')
     return price
-
-
-
-
-
-
