@@ -1,10 +1,13 @@
+import random
+import sys
+import time
+
 import pandas as pd
 
 from browser_driver import get_driver
 from daraz import get_data_from_daraz
 from data import Site
-from icecream import ic
-import os, sys
+
 
 if __name__ == '__main__':
     driver = get_driver()
@@ -39,6 +42,8 @@ if __name__ == '__main__':
             product_data.at[index, 'Difference'] = difference
             # Dont save index to excel file.
             product_data.to_excel('data/shrawan.xlsx', sheet_name='Default', index=False)
+            # Sleep for random time interval between 0 and 3 seconds.
+            time.sleep(random.randint(0, 3))
         driver.quit()
     except KeyboardInterrupt:
         product_data.to_excel('data/shrawan.xlsx', sheet_name='Default', index=False)
