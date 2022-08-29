@@ -18,7 +18,9 @@ from data import ECOMMERCE_SITES
 daraz = ECOMMERCE_SITES.get('Daraz')
 
 
-def get_data_from_daraz(driver: ChromiumDriver, product_name: str, ecommerce_site: str=daraz):
+def get_data_from_daraz(driver: ChromiumDriver,
+                        product_name: str,
+                        ecommerce_site: str = daraz):
     """
     > The function takes in a webdriver object, an ecommerce site and a product
     name as input and returns the price of the product
@@ -51,8 +53,10 @@ def get_data_from_daraz(driver: ChromiumDriver, product_name: str, ecommerce_sit
                  f'//div[starts-with(@class, "{grid_item_class}")]')))
     except TimeoutException:
         ic('Loading took too much time!')
+        close_tab(driver)
     except WebDriverException:
         ic("WebDriverException: Loading took too much time!")
+        close_tab(driver)
 
     # Find element by XPATH
     try:
@@ -84,9 +88,18 @@ def get_data_from_daraz(driver: ChromiumDriver, product_name: str, ecommerce_sit
     )
     price = get_price_from_paginated_list(first_box)
     # Close the tab after getting the price
+    close_tab(driver)
+    return price
+
+
+def close_tab(driver):
+    """
+    It closes the current tab and switches back to the first tab
+
+    :param driver: the webdriver object
+    """
     driver.execute_script('window.close();')
     driver.switch_to.window(driver.window_handles[0])
-    return price
 
 
 def get_price_from_paginated_list(first_box):
