@@ -1,8 +1,9 @@
 # A list of products that we want to search for.
 from enum import Enum
 
+
 ECOMMERCE_SITES = {
-    'Daraz': 'https://www.daraz.com.np/catalog/?q={}&_keyori=ss&from=search_history',
+    'Daraz': 'https://www.daraz.com.np/catalog/?q={}&_keyori=ss&from=input&spm=a2a0e.11779170.search.go.287d2d2bXtniyJ',
 }
 
 
