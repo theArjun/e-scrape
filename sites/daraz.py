@@ -11,8 +11,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as condition
 from selenium.webdriver.support.wait import WebDriverWait
 
-from constants import TIMEOUT_WAIT
-from data import ECOMMERCE_SITES
+from utils.constants import TIMEOUT_WAIT
+from utils.data import ECOMMERCE_SITES
 
 
 daraz = ECOMMERCE_SITES.get('Daraz')

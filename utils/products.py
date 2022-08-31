@@ -3,15 +3,14 @@ import pandas as pd
 
 def get_products_list(sheet_name, file_name):
     """
-    It reads the excel file and returns a list of products that are not read
+    It reads the Excel file and returns a list of products that are not read
 
-    :param sheet_name: The name of the sheet in the excel file
-    :param file_name: The name of the excel file
+    :param sheet_name: The name of the sheet in the Excel file
+    :param file_name: The name of the Excel file
     :return: A list of products
     """
-    # Load a excel file
+    # Load a Excel file
     xl = pd.ExcelFile(file_name)
-    # Fetch the sheet 'cscart_product_reviews'
     df = xl.parse(sheet_name)
     # Iterate over the product name and is_done column
     products = []

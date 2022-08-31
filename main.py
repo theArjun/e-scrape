@@ -4,15 +4,15 @@ import time
 
 import pandas as pd
 
-from browser_driver import get_driver
-from daraz import get_data_from_daraz
-from data import Site
+from sites.daraz import get_data_from_daraz
+from utils.data import Site
+from utils.driver import get_driver
 
 if __name__ == '__main__':
     driver = get_driver()
     # Read from Excel file.
     product_data = pd.read_excel(
-        'data/shrawan.xlsx',
+        'shrawan.xlsx',
         sheet_name='Default',
     )
     # Getting the url of the website and the product name from
@@ -44,9 +44,9 @@ if __name__ == '__main__':
             product_data.at[index, 'Done'] = 1
             product_data.at[index, 'Daraz'] = daraz_price
             product_data.at[index, 'Difference'] = difference
-            # Dont save index to excel file.
+            # Dont save index to Excel file.
             product_data.to_excel(
-                'data/shrawan.xlsx',
+                'shrawan.xlsx',
                 sheet_name='Default',
                 index=False,
             )
@@ -56,7 +56,7 @@ if __name__ == '__main__':
         driver.quit()
     except KeyboardInterrupt:
         product_data.to_excel(
-            'data/shrawan.xlsx',
+            'shrawan.xlsx',
             sheet_name='Default',
             index=False,
         )
