@@ -2,7 +2,10 @@ import pandas as pd
 import scrapy
 from fake_useragent import UserAgent
 
-from utils.data import ECOMMERCE_SITES
+from utils.data import (
+    ECOMMERCE_SITES,
+    Site,
+)
 from utils.numbers import get_price
 
 
@@ -36,7 +39,7 @@ class SastodealSpider(scrapy.Spider):
 
     def start_requests(self):
 
-        base_url = ECOMMERCE_SITES['Sastodeal']
+        base_url = ECOMMERCE_SITES[Site.SASTODEAL.value]
         referrer_url = None
 
         for index, row in SastodealSpider.get_products():
