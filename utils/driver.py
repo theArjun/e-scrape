@@ -11,7 +11,11 @@ def get_driver():
     options = webdriver.ChromeOptions()
     # Start maximized
     options.add_argument("--start-maximized")
-
+    # Disable notifications
+    options.add_argument("--disable-notifications")
+    # Start headless
+    # options.add_argument("--headless")
+    # Desired Capabilities
     # Create driver
     service = Service(ChromeDriverManager().install())
     return webdriver.Chrome(service=service, options=options)

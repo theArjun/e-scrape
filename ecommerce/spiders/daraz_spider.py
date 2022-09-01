@@ -2,6 +2,10 @@ import pandas as pd
 import scrapy
 
 from utils.data import ECOMMERCE_SITES
+from utils.driver import get_driver
+
+
+DRIVER = get_driver()
 
 
 class DarazSpider(scrapy.Spider):
@@ -46,13 +50,16 @@ class DarazSpider(scrapy.Spider):
             # The url is used for referrer.
             referrer_url = url
             yield request
+        # Close the driver.
+        DRIVER.quit()
 
     def parse(self, response, **kwargs):
 
-        print(response.text)
-        grid_item_class = 'gridItem--'
-        grid_item_class_xpath = f'//div[starts-with(@class, "{grid_item_class}")]'
-        if product_card := response.xpath(grid_item_class_xpath):
-            print(f'Product found: {product_card}')
-        else:
-            print(f'Product not found: {product_card}')
+        # grid_item_class = 'gridItem--'
+        # grid_item_class_xpath = f'//div[starts-with(@class, "{grid_item_class}")]'
+
+        DRIVER.get(response.url)
+
+
+# Combining with selenium
+# https://medium.com/swlh/web-scraping-with-selenium-scrapy-9d9c2e9d83b1
