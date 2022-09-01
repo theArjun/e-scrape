@@ -1,11 +1,15 @@
 import pandas as pd
 import scrapy
+from fake_useragent import UserAgent
 
 from utils.data import ECOMMERCE_SITES
-from utils.driver import get_driver
 
 
-DRIVER = get_driver()
+# from utils.driver import get_driver
+#
+#
+# DRIVER = get_driver()
+UA = UserAgent()
 
 
 class DarazSpider(scrapy.Spider):
@@ -21,7 +25,7 @@ class DarazSpider(scrapy.Spider):
         for index, row in product_data.iterrows():
 
             # For now, don't crawl more than 4 products.
-            if index == 4:
+            if index == 1:
                 break
 
             is_done = row['Done']
@@ -46,20 +50,20 @@ class DarazSpider(scrapy.Spider):
                                      meta={'index': index},
                                      headers={
                                          'Referer': referrer_url,
+                                         'User-Agent': UA.random,
                                      })
             # The url is used for referrer.
             referrer_url = url
             yield request
         # Close the driver.
-        DRIVER.quit()
+        # DRIVER.quit()
 
     def parse(self, response, **kwargs):
 
-        # grid_item_class = 'gridItem--'
-        # grid_item_class_xpath = f'//div[starts-with(@class, "{grid_item_class}")]'
+        # Get the index of the product.
+        index = response.meta['index']
 
-        DRIVER.get(response.url)
-
-
-# Combining with selenium
-# https://medium.com/swlh/web-scraping-with-selenium-scrapy-9d9c2e9d83b1
+        # box_item = selector.xpath('//div/@data-qa-locator').extract()
+        box_item = response.css('div::attr(data-qa-locator)').extract_first()
+        # print(box_item)
+        print(box_item)
