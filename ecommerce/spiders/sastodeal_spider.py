@@ -1,15 +1,11 @@
 import pandas as pd
 import scrapy
 from fake_useragent import UserAgent
-from icecream import ic
 
 from utils.data import ECOMMERCE_SITES
 from utils.numbers import get_price
 
-# from utils.driver import get_driver
-#
-#
-# DRIVER = get_driver()
+
 UA = UserAgent()
 
 
@@ -60,7 +56,6 @@ class SastodealSpider(scrapy.Spider):
     def parse(self, response, **kwargs):
         message_notice: str = response.css('div.message::text').get()
         prompt_message = 'Your search returned no results.'
-        ic(message_notice)
         if prompt_message in message_notice:
             return None
 

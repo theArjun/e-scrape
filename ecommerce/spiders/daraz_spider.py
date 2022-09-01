@@ -5,10 +5,6 @@ from fake_useragent import UserAgent
 from utils.data import ECOMMERCE_SITES
 
 
-# from utils.driver import get_driver
-#
-#
-# DRIVER = get_driver()
 UA = UserAgent()
 
 
@@ -55,15 +51,9 @@ class DarazSpider(scrapy.Spider):
             # The url is used for referrer.
             referrer_url = url
             yield request
-        # Close the driver.
-        # DRIVER.quit()
 
     def parse(self, response, **kwargs):
 
-        # Get the index of the product.
-        index = response.meta['index']
-
         # box_item = selector.xpath('//div/@data-qa-locator').extract()
         box_item = response.css('div::attr(data-qa-locator)').extract_first()
-        # print(box_item)
         print(box_item)
