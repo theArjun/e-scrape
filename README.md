@@ -8,10 +8,3 @@ list of products name.
 ```shell
 pip install -r requirements.txt
 ```
-
-## Usage
-
-```shell
-python3 main.py
-```
-
