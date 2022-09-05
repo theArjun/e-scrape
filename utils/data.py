@@ -9,6 +9,8 @@ ECOMMERCE_SITES = {
         'https://www.sastodeal.com/catalogsearch/result/?q={}',
     'Bizbazar':
         'https://bizbazar.com.np/?match=all&subcats=Y&pcode_from_q=Y&pshort=Y&pfull=Y&pname=Y&pkeywords=Y&search_performed=Y&q={}&dispatch=products.search',
+    'Amazon':
+        'https://www.amazon.in/s?k={}&sprefix=%2Caps%2C220&ref=nb_sb_ss_recent_1_0_recent'
 }
 
 
@@ -16,6 +18,7 @@ class Site(Enum):
     DARAZ = "Daraz"
     SASTODEAL = "Sastodeal"
     BIZBAZAR = "Bizbazar"
+    AMAZON = "Amazon"
 
     def __str__(self):
         return self.value
