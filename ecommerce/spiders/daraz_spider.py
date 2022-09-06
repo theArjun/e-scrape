@@ -15,7 +15,7 @@ class DarazSpider(scrapy.Spider):
     @classmethod
     def get_products(cls):
         product_data = pd.read_excel(
-            'data/shrawan.xlsx',
+            'data/products.xlsx',
             sheet_name='Default',
         )
         for index, row in product_data.iterrows():
@@ -55,5 +55,6 @@ class DarazSpider(scrapy.Spider):
     def parse(self, response, **kwargs):
 
         # box_item = selector.xpath('//div/@data-qa-locator').extract()
-        box_item = response.css('div::attr(data-qa-locator)').extract_first()
-        print(box_item)
+        # box_item = response.css('div::attr(data-qa-locator)').extract_first()
+        # print(box_item)
+        yield response.text

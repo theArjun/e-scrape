@@ -9,6 +9,7 @@ from utils.data import (
 )
 from utils.numbers import get_price
 
+
 UA = UserAgent()
 
 
@@ -22,13 +23,12 @@ def get_digits(string):
 
 
 class BizbazarSpider(scrapy.Spider):
-
     name = 'bizbazar'
 
     @classmethod
     def get_products(cls):
         product_data = pd.read_excel(
-            'data/shrawan.xlsx',
+            'data/products.xlsx',
             sheet_name='Default',
         )
         for index, row in product_data.iterrows():
@@ -65,7 +65,7 @@ class BizbazarSpider(scrapy.Spider):
             referrer_url = url
             yield request
 
-    def parse(self, response, **kwargs):
+    def parse_items(self, response, **kwargs):
         products_found_str: str = response.css(
             'span.ty-mainbox-title__right::text').get()
         products_found = get_digits(products_found_str)
@@ -80,9 +80,31 @@ class BizbazarSpider(scrapy.Spider):
             product_url = name_el.css('a').attrib['href']
             price_el = product.css('div.ut2-gl__price')
             product_price = price_el.css('bdi:nth-child(1)::text').get()
-            ic(product_price)
-            yield {
-                'product_name': product_name,
-                'product_price': product_price,
-                'product_url': product_url,
-            }
+            # yield {
+            #     'product_name': product_name,
+            #     'product_price': product_price,
+            #     'product_url': product_url,
+            # }
+
+            yield scrapy.Request(url=product_url,
+                                 callback=self.parse_product,
+                                 headers={
+                                     'Referer': response.url,
+                                     'User-Agent': UA.random,
+                                 })
+
+    def parse_product(self, response, **kwargs):
+        """
+        It takes the response object, extracts the product name, price, and url, and\
+        then yields a dictionary with those values
+
+        :param response: The response object that was returned from the start_urls request
+        """
+        product_name = response.css('h1.ut2-pb__title::text').get()
+        product_price = response.css('span.ty-price::text').get()
+        product_url = response.url
+        yield {
+            'product_name': product_name,
+            'product_price': product_price,
+            'product_url': product_url,
+        }

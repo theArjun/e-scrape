@@ -19,7 +19,7 @@ class SastodealSpider(scrapy.Spider):
     @classmethod
     def get_products(cls):
         product_data = pd.read_excel(
-            'data/shrawan.xlsx',
+            'data/products.xlsx',
             sheet_name='Default',
         )
         for index, row in product_data.iterrows():
