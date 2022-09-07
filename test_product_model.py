@@ -1,22 +1,25 @@
 from tortoise import run_async
 
 from ecommerce.models import (
-    Product,
+    DarazProduct,
+    SearchQuery,
     init,
 )
 
 
 async def run():
     await init()
-    _product = await Product.create(name='test',
-                                    bizbazar_name='test',
-                                    bizbazar_link='test',
-                                    bizbazar_price=0.0,
-                                    bizbazar_vendor='test',
-                                    daraz_name='test',
-                                    daraz_link='test',
-                                    daraz_price=0.0,
-                                    daraz_vendor='test')
+    _search_query: SearchQuery = await SearchQuery.create(query="test")
+    _product = await DarazProduct.create(name='test',
+                                         price='test',
+                                         image='test',
+                                         description='test',
+                                         vendor='test',
+                                         link='test',
+                                         rating='test',
+                                         rating_count='test',
+                                         review_count=1,
+                                         search_count=1)
     print(_product.name)
 
 

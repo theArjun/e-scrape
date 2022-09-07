@@ -1,6 +1,13 @@
 from tortoise import Tortoise
 
-from .product import Product
+from .product import (
+    AmazonProduct,
+    BizBazarProduct,
+    DarazProduct,
+    Product,
+    SastoDealProduct,
+    SearchQuery,
+)
 
 
 async def init():
@@ -15,5 +22,10 @@ async def init():
 
 __all__ = [
     'init',
+    'DarazProduct',
+    'BizBazarProduct',
+    'SastoDealProduct',
+    'AmazonProduct',
     'Product',
+    'SearchQuery',
 ]

@@ -1,46 +1,73 @@
+from typing import (
+    Any,
+    Coroutine,
+)
+
 from tortoise import fields
 from tortoise.models import Model
 
 
-class Product(Model):
+class SearchQuery(Model):
     id = fields.IntField(pk=True)
-    name = fields.CharField(max_length=255)
+    query = fields.CharField(255, unique=True)
+    timestamp = fields.DatetimeField(auto_now_add=True)
 
-    bizbazar_name = fields.CharField(max_length=255)
-    bizbazar_link = fields.CharField(max_length=255)
-    bizbazar_price = fields.DecimalField(max_digits=10,
-                                         decimal_places=2,
-                                         default=0.0)
-    bizbazar_vendor = fields.CharField(max_length=255)
-    bizbazar_accessed_at = fields.DatetimeField(null=True)
-    bizbazar_ratings = fields.FloatField(default=0.0)
-    bizbazar_reviews = fields.IntField(default=0)
-    bizbazar_search_count = fields.IntField(default=0)
-
-    daraz_name = fields.CharField(max_length=255)
-    daraz_link = fields.CharField(max_length=255)
-    daraz_price = fields.DecimalField(max_digits=10,
-                                      decimal_places=2,
-                                      default=0.0)
-    daraz_vendor = fields.CharField(max_length=255)
-    daraz_accessed_at = fields.DatetimeField(null=True)
-    daraz_ratings = fields.FloatField(default=0.0)
-    daraz_reviews = fields.IntField(default=0)
-    daraz_search_count = fields.IntField(default=0)
-
-    sastodeal_name = fields.CharField(max_length=255)
-    sastodeal_link = fields.CharField(max_length=255)
-    sastodeal_price = fields.DecimalField(max_digits=10,
-                                          decimal_places=2,
-                                          default=0.0)
-    sastodeal_vendor = fields.CharField(max_length=255)
-    sastodeal_accessed_at = fields.DatetimeField(null=True)
-    sastodeal_ratings = fields.FloatField(default=0.0)
-    sastodeal_reviews = fields.IntField(default=0)
-    sastodeal_search_count = fields.IntField(default=0)
+    def __str__(self):
+        return self.query
 
     class Meta:
-        ordering = ['id']
+        ordering = ["-timestamp"]
+
+    async def save(self, *args, **kwargs) -> None:
+        self.query = self.query.strip().lower()
+        return await super().save(*args, **kwargs)
+
+
+class Product(Model):
+
+    id = fields.IntField(pk=True)
+    name = fields.CharField(255, unique=True)
+    price = fields.CharField(255)
+    image = fields.CharField(255)
+    description = fields.CharField(255)
+    vendor = fields.CharField(255)
+    link = fields.CharField(255)
+    rating = fields.CharField(255)
+    rating_count = fields.CharField(255)
+    review_count = fields.IntField()
+    search_count = fields.IntField()
+    timestamp = fields.DatetimeField(auto_now_add=True)
 
     def __str__(self):
         return self.name
+
+    class Meta:
+        ordering = ["-timestamp"]
+        abstract = True
+
+
+class DarazProduct(Product):
+    pass
+
+
+class BizBazarProduct(Product):
+    pass
+
+
+class SastoDealProduct(Product):
+    pass
+
+
+class AmazonProduct(Product):
+    pass
+
+
+class PriceHistory(Model):
+
+    id = fields.IntField(pk=True)
+    product = fields.ForeignKeyField('models.Product', related_name='prices')
+    price = fields.CharField(255)
+    timestamp = fields.DatetimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.price
