@@ -1,59 +1,30 @@
-import pandas as pd
 import scrapy
 from fake_useragent import UserAgent
+from scrapy.http.response.html import HtmlResponse
+from scrapy.loader import ItemLoader
 
+from ecommerce.items import ProductScraperItem
+from ecommerce.products import (
+    get_products,
+    get_url_param,
+)
 from utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
-from utils.numbers import get_price
-
 
 UA = UserAgent()
 
 
-# Function to extract the list of digits from string
-def get_digits(string):
-    _str = ''.join([i for i in string if i.isdigit()])
-    try:
-        return int(_str)
-    except ValueError:
-        return 0
-
-
 class AmazonSpider(scrapy.Spider):
-
     name = 'amazon'
 
-    @classmethod
-    def get_products(cls):
-        product_data = pd.read_excel(
-            'data/products.xlsx',
-            sheet_name='Default',
-        )
-        for index, row in product_data.iterrows():
-
-            # For now, don't crawl more than 4 products.
-            if index == 1:
-                break
-
-            is_done = row['Done']
-            if is_done == 1:
-                continue
-            yield index, row
-
-    @classmethod
-    def get_url_param(cls, name):
-        return name.replace(' ', '+')
-
     def start_requests(self):
-
         base_url = ECOMMERCE_SITES[Site.AMAZON.value]
         referrer_url = None
-
-        for index, row in AmazonSpider.get_products():
-            product = row['Product']
-            url = base_url.format(AmazonSpider.get_url_param(product))
+        for index, row in get_products():
+            name = row['Product']
+            url = base_url.format(get_url_param(name))
             request = scrapy.Request(url=url,
                                      callback=self.parse,
                                      meta={'index': index},
@@ -61,22 +32,48 @@ class AmazonSpider(scrapy.Spider):
                                          'Referer': referrer_url,
                                          'User-Agent': UA.random,
                                      })
-            # The url is used for referrer.
             referrer_url = url
             yield request
 
-    def parse(self, response, **kwargs):
-        # Parse the product data from amazon list view
-        product = response.css(
-            'span.a-size-medium.a-color-base.a-text-normal::text').get()
-        price = response.css('span.a-price-whole::text').get()
-        rating = response.css('span.a-icon-alt::text').get()
-        rating_count = response.css('span.a-size-base::text').get()
-        link = response.css('a.a-link-normal.a-text-normal::attr(href)').get()
-        yield {
-            'product': product,
-            'price': get_price(price),
-            'rating': get_digits(rating),
-            'rating_count': get_digits(rating_count),
-            'link': link,
-        }
+    def parse(self, response: HtmlResponse, **kwargs):
+
+        # Get the paginated results.
+        # For now, don't crawl more than 4 products.
+        index = response.meta['index']
+        if index == 1:
+            return
+
+        referrer_url = None
+
+        # Iterate over the paginated results.
+        for product in response.css('div.s-result-item'):
+            if link := product.css('a.a-link-normal.a-text-normal::attr(href)'):
+                request = response.follow(link.get(),
+                                          callback=self.parse_items,
+                                          meta={'index': index},
+                                          headers={
+                                              'Referer': referrer_url,
+                                              'User-Agent': UA.random,
+                                          })
+                referrer_url = link.get()
+                yield request
+
+    def parse_items(self, response: HtmlResponse, **kwargs):
+        """
+        We're using the ItemLoader class to load the ProductScraperItem class,
+        and then we're adding the data we want to scrape to the loader
+
+        :param response: The response object that was returned from the request
+        """
+        loader = ItemLoader(item=ProductScraperItem(), response=response)
+        loader.add_css('name', 'span#productTitle::text')
+        loader.add_css('price', 'span.a-price-whole::text')
+        loader.add_css('rating', 'span#acrPopover::attr(title)')
+        loader.add_css('rating_count', 'span#acrCustomerReviewText::text')
+        loader.add_value('link', response.url)
+        loader.add_css('meta_description',
+                       'meta[name="description"]::attr(content)')
+        loader.add_css('meta_keywords', 'meta[name="keywords"]::attr(content)')
+        loader.add_css('meta_title', 'meta[name="title"]::attr(content)')
+        loader.add_css('main_image', 'div#imgTagWrapperId img::attr(src)')
+        yield loader.load_item()

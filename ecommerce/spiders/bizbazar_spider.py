@@ -7,19 +7,9 @@ from utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
-from utils.numbers import get_price
-
+from utils.numbers import sanitize_price
 
 UA = UserAgent()
-
-
-# Function to extract the list of digits from string
-def get_digits(string):
-    _str = ''.join([i for i in string if i.isdigit()])
-    try:
-        return int(_str)
-    except ValueError:
-        return 0
 
 
 class BizbazarSpider(scrapy.Spider):

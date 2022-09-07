@@ -6,8 +6,7 @@ from utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
-from utils.numbers import get_price
-
+from utils.numbers import sanitize_price
 
 UA = UserAgent()
 
@@ -67,7 +66,7 @@ class SastodealSpider(scrapy.Spider):
                 'li.item > div.product-item-info > div.product-item-details'):
             product_name = product.css(
                 'strong > a.product-item-link::text').get().strip()
-            product_price = get_price(
+            product_price = sanitize_price(
                 product.css('span.price::text').get().strip())
             product_url = product.css(
                 'strong > a.product-item-link').attrib['href']
