@@ -28,3 +28,7 @@ class ProductScraperItem(scrapy.Item):
     meta_keywords = scrapy.Field()
     meta_title = scrapy.Field()
     main_image = scrapy.Field()
+    asin = scrapy.Field()
+    sku = scrapy.Field()
+    code = scrapy.Field()
+    vendor = scrapy.Field()
