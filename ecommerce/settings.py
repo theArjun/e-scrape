@@ -7,6 +7,22 @@
 #     https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
 #     https://docs.scrapy.org/en/latest/topics/spider-middleware.html
 
+import os
+import sys
+from pathlib import Path
+
+import django
+
+
+# Add the project root to the sys.path
+DJANGO_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.append(f'{DJANGO_PROJECT_ROOT}')
+
+# Set the DJANGO_SETTINGS_MODULE environment variable
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
+
+django.setup()
+
 BOT_NAME = 'ecommerce'
 
 SPIDER_MODULES = ['ecommerce.spiders']

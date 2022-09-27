@@ -4,15 +4,20 @@ from itemloaders.processors import (
     MapCompose,
     TakeFirst,
 )
+from scrapy_djangoitem import DjangoItem
 from w3lib.html import (
     remove_tags,
     strip_html5_whitespace,
 )
 
 from core.utils.numbers import sanitize_price
+from scrape.models import Product
 
 
-class ProductScraperItem(scrapy.Item):
+class ProductScraperItem(DjangoItem):
+
+    django_model = Product
+
     name = scrapy.Field(input_processor=MapCompose(remove_tags,
                                                    strip_html5_whitespace),
                         output_processor=TakeFirst())
