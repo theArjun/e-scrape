@@ -4,14 +4,19 @@ from django.contrib.humanize.templatetags.humanize import naturaltime
 from django.shortcuts import redirect
 from django.urls import reverse
 
+from fsm_admin.mixins import FSMTransitionMixin
+
 from core.utils.admin import EnhancedAdminMixin
 
 from .models import User
 
 
 @admin.register(User)
-class UserAdmin(EnhancedAdminMixin, BaseUserAdmin):
-    """Admin View for User"""
+class UserAdmin(FSMTransitionMixin, EnhancedAdminMixin, BaseUserAdmin):
+
+    fsm_field = [
+        'status',
+    ]
 
     list_display = (
         'username',

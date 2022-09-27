@@ -5,8 +5,11 @@ yapf==0.32.0
 
 # Global Requirements
 asyncpg==0.26.0
-django==4.1.1
+django==3.2.15
 django_baton==2.4.1
+django-extensions==3.2.1
+django-fsm==2.8.1
+django-fsm-admin==1.2.5
 django-model-utils==4.2.0
 fake-useragent==0.1.11
 icecream==2.1.3
