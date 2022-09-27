@@ -1,10 +1,10 @@
+from django.apps import apps
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from model_utils import FieldTracker
 from model_utils.models import TimeStampedModel
 
-from ..apps import ScrapeConfig
 from ..exceptions import ProductException
 from ._mixins import ScrapeMixin
 from .managers import ProductManager
@@ -92,8 +92,9 @@ class Product(ScrapeMixin, TimeStampedModel):
 
     def save(self, *args, **kwargs):
         self.clean()
+        first_save = self.pk is None
         super().save(*args, **kwargs)
-        self._update_price_history()
+        self._update_price_history(first_save)
 
     def clean(self):
         super().clean()
@@ -131,9 +132,10 @@ class Product(ScrapeMixin, TimeStampedModel):
         else:
             raise ProductException('Unknown Ecommerce Site.')
 
-    def _update_price_history(self):
-        PriceHistoryModel = ScrapeConfig.get_model(model_name='PriceHistory')
-        if self.is_price_changed:
+    def _update_price_history(self, first_save=False):
+        if self.is_price_changed or first_save:
+            PriceHistoryModel = apps.get_model(app_label='scrape',
+                                               model_name='PriceHistory')
             PriceHistoryModel.objects.create(
                 product=self,
                 price=self.price,
@@ -164,4 +166,4 @@ class PriceHistory(models.Model):
         verbose_name_plural = _('Price Histories')
 
     def __str__(self):
-        return f'{self.product} - {self.price} - {self.timestamp}'
+        return f'{self.price}'
