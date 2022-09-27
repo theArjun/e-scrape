@@ -8,12 +8,11 @@ from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
-from ecommerce.items import ProductScraperItem
+from ecommerce.items import AmazonProductScraperItem
 from ecommerce.products import (
     get_products,
     get_url_param,
 )
-
 
 UA = UserAgent()
 
@@ -74,7 +73,7 @@ class AmazonSpider(scrapy.Spider):
 
         """
         search_query = response.meta['search_query']
-        loader: ItemLoader = ItemLoader(item=ProductScraperItem(),
+        loader: ItemLoader = ItemLoader(item=AmazonProductScraperItem(),
                                         response=response)
         loader.add_css('name', 'span#productTitle::text')
         loader.add_css('price', 'span.a-price-whole::text')

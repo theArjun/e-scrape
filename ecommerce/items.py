@@ -15,7 +15,6 @@ from scrape.models import Product
 
 
 class ProductScraperItem(DjangoItem):
-
     django_model = Product
 
     name = scrapy.Field(input_processor=MapCompose(remove_tags,
@@ -34,7 +33,20 @@ class ProductScraperItem(DjangoItem):
     meta_keywords = scrapy.Field(output_processor=TakeFirst())
     meta_title = scrapy.Field(output_processor=TakeFirst())
     main_image = scrapy.Field(output_processor=TakeFirst())
-    asin = scrapy.Field(output_processor=TakeFirst())
-    sku = scrapy.Field(output_processor=TakeFirst())
-    code = scrapy.Field(output_processor=TakeFirst())
     vendor = scrapy.Field(output_processor=TakeFirst())
+
+
+class AmazonProductScraperItem(ProductScraperItem):
+    asin = scrapy.Field(output_processor=TakeFirst())
+
+
+class DarazProductScraperItem(ProductScraperItem):
+    sku = scrapy.Field(output_processor=TakeFirst())
+
+
+class BizbazarProductScraperItem(ProductScraperItem):
+    code = scrapy.Field(output_processor=TakeFirst())
+
+
+class SastoDealProductScraperItem(ProductScraperItem):
+    sku = scrapy.Field(output_processor=TakeFirst())
