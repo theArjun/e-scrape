@@ -1,16 +1,18 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+
 from model_utils import FieldTracker
 from model_utils.models import TimeStampedModel
 
-from ._mixins import ScrapeMixin
-from .managers import ProductManager
 from ..apps import ScrapeConfig
 from ..exceptions import ProductException
+from ._mixins import ScrapeMixin
+from .managers import ProductManager
 
 
 class SearchQuery(TimeStampedModel):
     query = models.CharField(max_length=255, unique=True)
+    total_results = models.IntegerField(verbose_name=_('Total Results'))
 
     class Meta:
         verbose_name = _('Search Query')
@@ -51,7 +53,6 @@ class Product(ScrapeMixin, TimeStampedModel):
     sku = models.CharField(max_length=255, verbose_name=_('SKU'), unique=True, null=True, blank=True)
     asin = models.CharField(max_length=255, verbose_name=_('ASIN'), unique=True, null=True, blank=True)
     code = models.CharField(max_length=255, verbose_name=_('Code'), unique=True, null=True, blank=True)
-    total_results = models.IntegerField(verbose_name=_('Total Results'))
     status = models.CharField(max_length=10,
                               choices=ProductStatus.choices,
                               default=ProductStatus.ACTIVE,

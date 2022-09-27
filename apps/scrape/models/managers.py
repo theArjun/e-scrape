@@ -21,9 +21,6 @@ class ProductManager(models.Manager):
     def update_review_count(self, review_count):
         self.update(review_count=review_count)
 
-    def update_total_results(self, total_results):
-        self.update(total_results=total_results)
-
     def update_description(self, description):
         self.update(description=description)
 

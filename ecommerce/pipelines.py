@@ -23,7 +23,6 @@ class AmazonPipeline:
                 product.save()
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.AMAZON
-                item['total_results'] = 1
                 item.save()
         return item
 
@@ -42,7 +41,6 @@ class BizbazarPipeline:
                 product.save()
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.BIZBAZAR
-                item['total_results'] = 1
                 item.save()
         return item
 
@@ -61,7 +59,6 @@ class DarazPipeline:
                 product.save()
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.DARAZ
-                item['total_results'] = 1
                 item.save()
         return item
 
@@ -80,6 +77,5 @@ class SastodealPipeline:
                 product.save()
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.SASTODEAL
-                item['total_results'] = 1
                 item.save()
         return item
