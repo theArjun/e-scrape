@@ -2,6 +2,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 from .exceptions import ProductException
+from .managers import ProductManager
 
 
 class SearchQuery(TimeStampedModel):
@@ -65,6 +66,8 @@ class Product(TimeStampedModel):
         verbose_name=_('Ecommerce Site')
     )
 
+    objects = ProductManager()
+
     class Meta:
         verbose_name = _('Product')
         verbose_name_plural = _('Products')
@@ -108,61 +111,65 @@ class Product(TimeStampedModel):
             return cls.objects.filter(code=code).first()
         return None
 
-    def search_query_exists(self, query):
-        return self.search_queries.filter(query=query).exists()
+    def update_unique_id(self, unique_id):
+        if self.ecommerce_site == self.EcommerceSite.DARAZ:
+            self.sku = unique_id
+            self.save()
+        elif self.ecommerce_site == self.EcommerceSite.AMAZON:
+            self.asin = unique_id
+            self.save()
+        elif self.ecommerce_site == self.EcommerceSite.FLIPKART:
+            self.code = unique_id
+            self.save()
+        elif self.ecommerce_site == self.EcommerceSite.BIZBAZAR:
+            self.code = unique_id
+            self.save()
+        elif self.ecommerce_site == self.EcommerceSite.SASTOBAZAR:
+            self.sku = unique_id
+            self.save()
+        else:
+            raise ProductException('Unknown Ecommerce Site.')
 
-    def update_price(self, price):
-        self.price = price
-        self.save()
+    @classmethod
+    def daraz_products(cls):
+        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.DARAZ)
 
-    def update_rating(self, rating):
-        self.rating = rating
-        self.save()
+    @classmethod
+    def bizbazar_products(cls):
+        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.BIZBAZAR)
 
-    def update_rating_count(self, rating_count):
-        self.rating_count = rating_count
-        self.save()
+    @classmethod
+    def sastobazar_products(cls):
+        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.SASTOBAZAR)
 
-    def update_review_count(self, review_count):
-        self.review_count = review_count
-        self.save()
+    @classmethod
+    def amazon_products(cls):
+        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.AMAZON)
 
-    def update_total_results(self, total_results):
-        self.total_results = total_results
-        self.save()
+    @classmethod
+    def flipkart_products(cls):
+        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.FLIPKART)
 
-    def update_description(self, description):
-        self.description = description
-        self.save()
-
-    def update_vendor(self, vendor):
-        self.vendor = vendor
-        self.save()
-
-    def update_link(self, link):
-        self.link = link
-        self.save()
-
-    def update_name(self, name):
-        self.name = name
-        self.save()
-
-    def update_sku(self, sku):
-        self.sku = sku
-        self.save()
-
-    def update_asin(self, asin):
-        self.asin = asin
-        self.save()
-
-    def update_code(self, code):
-        self.code = code
-        self.save()
+    @classmethod
+    def get_products(cls, ecommerce_site):
+        if ecommerce_site == cls.EcommerceSite.DARAZ:
+            return cls.daraz_products()
+        elif ecommerce_site == cls.EcommerceSite.BIZBAZAR:
+            return cls.bizbazar_products()
+        elif ecommerce_site == cls.EcommerceSite.SASTOBAZAR:
+            return cls.sastobazar_products()
+        elif ecommerce_site == cls.EcommerceSite.AMAZON:
+            return cls.amazon_products()
+        elif ecommerce_site == cls.EcommerceSite.FLIPKART:
+            return cls.flipkart_products()
+        else:
+            raise ProductException('Unknown Ecommerce Site.')
 
 
 class ProductSearchQuery(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
-    search_query = models.ForeignKey(SearchQuery, on_delete=models.CASCADE)
+    product = models.ForeignKey('scrape.Product', on_delete=models.CASCADE)
+    search_query = models.ForeignKey('scrape.SearchQuery',
+                                     on_delete=models.CASCADE)
     timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -174,7 +181,7 @@ class ProductSearchQuery(models.Model):
 
 
 class PriceHistory(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    product = models.ForeignKey('scrape.Product', on_delete=models.CASCADE)
     price = models.CharField(max_length=255, verbose_name=_('Price'))
     timestamp = models.DateTimeField(auto_now_add=True)
 

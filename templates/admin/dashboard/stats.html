@@ -1,0 +1,92 @@
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+<div class="header bg-gradient-primary pb-4 pt-4">
+    <div class="container-fluid">
+        <div class="header-body">
+            <div class="row">
+                <div class="col-xl-3 col-lg-6">
+                    <div class="card card-stats mb-4 mb-xl-0">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col">
+                                    <h5 class="card-title text-uppercase text-muted mb-0">
+                                        DARAZ</h5>
+                                    <span class="h2 font-weight-bold mb-0">
+                                        {{ daraz_product_count }}
+                                        </span>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="icon icon-shape text-white rounded-circle shadow">
+                                        <img src="{% static 'images/daraz.png' %}" alt="daraz" width="30px">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-lg-6">
+                    <div class="card card-stats mb-4 mb-xl-0">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col">
+                                    <h5 class="card-title text-uppercase text-muted mb-0">
+                                        BIZBAZAR</h5>
+                                    <span class="h2 font-weight-bold mb-0">
+                                        {{ bizbazar_product_count }}
+                                        </span>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="icon icon-shape rounded-circle shadow">
+                                        <img src="{% static 'images/bizbazar.png' %}" alt="bizbazar" width="30px">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-lg-6">
+                    <div class="card card-stats mb-4 mb-xl-0">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col">
+                                    <h5 class="card-title text-uppercase text-muted mb-0">
+                                        SASTODEAL </h5>
+                                    <span class="h2 font-weight-bold mb-0">
+                                        {{ sastobazar_product_count }}
+                                        </span>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="icon icon-shape rounded-circle shadow">
+                                        <img src="{% static 'images/sastodeal.png' %}" alt="sastodeal" width="30px">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-lg-6">
+                    <div class="card card-stats mb-4 mb-xl-0">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col">
+                                    <h5 class="card-title text-uppercase text-muted mb-0">
+                                        AMAZON</h5>
+                                    <span class="h2 font-weight-bold mb-0">
+                                        {{ amazon_product_count }}
+                                        </span>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="icon icon-shape rounded-circle shadow">
+                                        <img src="{% static 'images/amazon.png' %}" alt="amazon" width="30px">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
