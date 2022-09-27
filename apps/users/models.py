@@ -1,9 +1,6 @@
 from enum import Enum
 
-from django.contrib.auth.models import (
-    AbstractUser,
-    Group,
-)
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django_fsm import FSMField
@@ -91,17 +88,3 @@ class User(TimeStampedModel, AbstractUser):
             return cls.objects.get(username='bot')
         except cls.DoesNotExist:
             return None
-
-
-class Role(Group):
-    # Role is a proxy for Group, and it has a custom verbose name.
-    class Meta:
-        proxy = True
-        verbose_name = 'Role'
-        verbose_name_plural = 'Roles'
-
-
-__all__ = [
-    'User',
-    'Role',
-]
