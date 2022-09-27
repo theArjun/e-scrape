@@ -1,9 +1,12 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from model_utils import FieldTracker
 from model_utils.models import TimeStampedModel
 
-from .exceptions import ProductException
+from ..apps import ScrapeConfig
+from ..exceptions import ProductException
+from ._mixins import ScrapeMixin
 from .managers import ProductManager
 
 
@@ -18,7 +21,7 @@ class SearchQuery(TimeStampedModel):
         return self.query
 
 
-class Product(TimeStampedModel):
+class Product(ScrapeMixin, TimeStampedModel):
 
     class ProductStatus(models.TextChoices):
         ACTIVE = 'ACTIVE', _('Active')
@@ -75,6 +78,9 @@ class Product(TimeStampedModel):
     )
 
     objects = ProductManager()
+    tracker = FieldTracker(fields=[
+        'price',
+    ])
 
     class Meta:
         verbose_name = _('Product')
@@ -84,10 +90,20 @@ class Product(TimeStampedModel):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+        self._update_price_history()
+
     def clean(self):
+        super().clean()
         # Any of the SKU, ASIN or Code is required.
         if not any([self.sku, self.asin, self.code]):
             raise ProductException('SKU, ASIN or Code is required.')
+
+    @property
+    def is_price_changed(self):
+        return self.tracker.has_changed('price')
 
     def get_unique_id(self):
         if self.asin:
@@ -98,26 +114,6 @@ class Product(TimeStampedModel):
             return {'code': self.code}
         else:
             return {'NA': 'NA'}
-
-    @classmethod
-    def already_exists(cls, asin=None, sku=None, code=None):
-        if asin:
-            return cls.objects.filter(asin=asin).exists()
-        elif sku:
-            return cls.objects.filter(sku=sku).exists()
-        elif code:
-            return cls.objects.filter(code=code).exists()
-        return False
-
-    @classmethod
-    def get_product(cls, asin=None, sku=None, code=None):
-        if asin:
-            return cls.objects.filter(asin=asin).first()
-        elif sku:
-            return cls.objects.filter(sku=sku).first()
-        elif code:
-            return cls.objects.filter(code=code).first()
-        return None
 
     def update_unique_id(self, unique_id):
         if self.ecommerce_site == self.EcommerceSite.DARAZ:
@@ -135,34 +131,13 @@ class Product(TimeStampedModel):
         else:
             raise ProductException('Unknown Ecommerce Site.')
 
-    @classmethod
-    def daraz_products(cls):
-        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.DARAZ)
-
-    @classmethod
-    def bizbazar_products(cls):
-        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.BIZBAZAR)
-
-    @classmethod
-    def sastobazar_products(cls):
-        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.SASTOBAZAR)
-
-    @classmethod
-    def amazon_products(cls):
-        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.AMAZON)
-
-    @classmethod
-    def get_products(cls, ecommerce_site):
-        if ecommerce_site == cls.EcommerceSite.DARAZ:
-            return cls.daraz_products()
-        elif ecommerce_site == cls.EcommerceSite.BIZBAZAR:
-            return cls.bizbazar_products()
-        elif ecommerce_site == cls.EcommerceSite.SASTOBAZAR:
-            return cls.sastobazar_products()
-        elif ecommerce_site == cls.EcommerceSite.AMAZON:
-            return cls.amazon_products()
-        else:
-            raise ProductException('Unknown Ecommerce Site.')
+    def _update_price_history(self):
+        PriceHistoryModel = ScrapeConfig.get_model(model_name='PriceHistory')
+        if self.is_price_changed:
+            PriceHistoryModel.objects.create(
+                product=self,
+                price=self.price,
+            )
 
 
 class ProductSearchQuery(models.Model):
