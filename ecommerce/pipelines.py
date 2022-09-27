@@ -79,7 +79,7 @@ class SastodealPipeline:
                 product.price = adapter['price']
                 product.save()
             else:
-                item['ecommerce_site'] = Product.EcommerceSite.SASTOBAZAR
+                item['ecommerce_site'] = Product.EcommerceSite.SASTODEAL
                 item['total_results'] = 1
                 item.save()
         return item

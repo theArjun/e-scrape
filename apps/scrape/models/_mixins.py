@@ -32,8 +32,8 @@ class ScrapeMixin:
         return cls.objects.filter(ecommerce_site=cls.EcommerceSite.BIZBAZAR)
 
     @classmethod
-    def sastobazar_products(cls):
-        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.SASTOBAZAR)
+    def sastodeal_products(cls):
+        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.SASTODEAL)
 
     @classmethod
     def amazon_products(cls):
@@ -45,10 +45,9 @@ class ScrapeMixin:
             return cls.daraz_products()
         elif ecommerce_site == cls.EcommerceSite.BIZBAZAR:
             return cls.bizbazar_products()
-        elif ecommerce_site == cls.EcommerceSite.SASTOBAZAR:
-            return cls.sastobazar_products()
+        elif ecommerce_site == cls.EcommerceSite.SASTODEAL:
+            return cls.sastodeal_products()
         elif ecommerce_site == cls.EcommerceSite.AMAZON:
             return cls.amazon_products()
         else:
             raise ProductException('Unknown Ecommerce Site.')
-

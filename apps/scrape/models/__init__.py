@@ -1,13 +1,12 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-
 from model_utils import FieldTracker
 from model_utils.models import TimeStampedModel
 
-from ..apps import ScrapeConfig
-from ..exceptions import ProductException
 from ._mixins import ScrapeMixin
 from .managers import ProductManager
+from ..apps import ScrapeConfig
+from ..exceptions import ProductException
 
 
 class SearchQuery(TimeStampedModel):
@@ -32,8 +31,8 @@ class Product(ScrapeMixin, TimeStampedModel):
         DEFAULT = 'DEFAULT', _('Default')
 
         DARAZ = 'DARAZ', _('Daraz')
-        BIZBAZAR = 'BIZBAZAR', _('BizBazaar')
-        SASTOBAZAR = 'SASTOBAZAR', _('SastoBazaar')
+        BIZBAZAR = 'BIZBAZAR', _('BizBazar')
+        SASTODEAL = 'SASTODEAL', _('SastoDeal')
         AMAZON = 'AMAZON', _('Amazon')
 
     # General Fields
@@ -125,7 +124,7 @@ class Product(ScrapeMixin, TimeStampedModel):
         elif self.ecommerce_site == self.EcommerceSite.BIZBAZAR:
             self.code = unique_id
             self.save()
-        elif self.ecommerce_site == self.EcommerceSite.SASTOBAZAR:
+        elif self.ecommerce_site == self.EcommerceSite.SASTODEAL:
             self.sku = unique_id
             self.save()
         else:

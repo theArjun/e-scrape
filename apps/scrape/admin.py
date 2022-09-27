@@ -132,7 +132,7 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
             'DARAZ': 'warning',
             'BIZBAZAR': 'danger',
             'AMAZON': 'primary',
-            'SASTOBAZAR': 'info',
+            'SASTODEAL': 'info',
         }
 
         css = css_mappings.get(obj.ecommerce_site, 'DEFAULT')
