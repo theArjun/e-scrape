@@ -1,0 +1,30 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block branding %}
+    <a href="{% url 'admin:index' %}">
+        <h1 id="site-name">{% trans 'E-Scrape' %}</h1>
+    </a>
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <form action="" method="POST">
+            <div class="input-group">
+                <div class="form-outline">
+                    {{ form.query }}
+                </div>
+                <button type="button" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        window.onload = function () {
+            document.title = "Search | E-Scrape";
+        }
+    </script>
+{% endblock content %}
+

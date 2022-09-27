@@ -17,6 +17,30 @@ class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     list_display = ('created', 'query')
     list_filter = ('created', 'modified')
 
+    change_list_template = 'scrape/searchquery/change_list.html'
+
+
+class ProductSearchQueryInline(admin.TabularInline):
+    model = ProductSearchQuery
+    extra = 0
+    fields = ('search_query', 'timestamp')
+    readonly_fields = ('timestamp', )
+    show_change_link = True
+
+    # def has_add_permission(self, request, obj=None):
+    #     return False
+
+
+class PriceHistoryInline(admin.TabularInline):
+    model = PriceHistory
+    extra = 0
+    fields = ('price', 'timestamp')
+    readonly_fields = ('price', 'timestamp')
+    show_change_link = True
+
+    # def has_add_permission(self, request, obj=None):
+    #     return False
+
 
 @admin.register(Product)
 class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
@@ -39,6 +63,58 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     )
     raw_id_fields = ('search_queries', )
     search_fields = ('name', )
+    inlines = [
+        PriceHistoryInline,
+        ProductSearchQueryInline,
+    ]
+
+    fieldsets = (
+        (
+            None,
+            {
+                'fields': (
+                    'name',
+                    'price',
+                    'image_link',
+                    'vendor',
+                    'ecommerce_site',
+                    'description',
+                ),
+            },
+        ),
+        (
+            'Meta',
+            {
+                'fields': (
+                    'sku',
+                    'asin',
+                    'code',
+                    'total_results',
+                    'status',
+                ),
+            },
+        ),
+        (
+            'Rating',
+            {
+                'fields': (
+                    'rating',
+                    'rating_count',
+                    'review_count',
+                ),
+            },
+        ),
+        (
+            'SEO',
+            {
+                'fields': (
+                    'meta_name',
+                    'meta_description',
+                    'meta_keywords',
+                ),
+            },
+        ),
+    )
 
     @admin.display(description='Ecommerce Site', ordering='ecommerce_site')
     def _ecommerce_site(self, obj):
@@ -77,12 +153,6 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     @admin.display(description='Accessed', ordering='accessed_at')
     def _accessed_at(self, obj: Product):
         return naturaltime(obj.accessed_at)
-
-
-@admin.register(ProductSearchQuery)
-class ProductSearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
-    list_display = ('product', 'search_query', 'timestamp')
-    list_filter = ('product', 'search_query', 'timestamp')
 
 
 @admin.register(PriceHistory)
