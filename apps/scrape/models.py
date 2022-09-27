@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
+
 from .exceptions import ProductException
 from .managers import ProductManager
 
@@ -30,7 +31,6 @@ class Product(TimeStampedModel):
         BIZBAZAR = 'BIZBAZAR', _('BizBazaar')
         SASTOBAZAR = 'SASTOBAZAR', _('SastoBazaar')
         AMAZON = 'AMAZON', _('Amazon')
-        FLIPKART = 'FLIPKART', _('Flipkart')
 
     name = models.CharField(max_length=255, verbose_name=_('Name'))
     price = models.CharField(max_length=255, verbose_name=_('Price'))
@@ -52,6 +52,12 @@ class Product(TimeStampedModel):
     sku = models.CharField(max_length=255, verbose_name=_('SKU'), unique=True, null=True, blank=True)
     asin = models.CharField(max_length=255, verbose_name=_('ASIN'), unique=True, null=True, blank=True)
     code = models.CharField(max_length=255, verbose_name=_('Code'), unique=True, null=True, blank=True)
+
+    meta_name = models.TextField(verbose_name=_('Meta Name'), null=True, blank=True)
+    meta_description = models.TextField(verbose_name=_('Meta Description'), null=True, blank=True)
+    meta_keywords = models.TextField(verbose_name=_('Meta Keywords'), null=True, blank=True)
+
+    image_link = models.CharField(_('Image Link'), null=True, blank=True, max_length=500)
 
     status = models.CharField(
         max_length=10,
@@ -118,9 +124,6 @@ class Product(TimeStampedModel):
         elif self.ecommerce_site == self.EcommerceSite.AMAZON:
             self.asin = unique_id
             self.save()
-        elif self.ecommerce_site == self.EcommerceSite.FLIPKART:
-            self.code = unique_id
-            self.save()
         elif self.ecommerce_site == self.EcommerceSite.BIZBAZAR:
             self.code = unique_id
             self.save()
@@ -147,10 +150,6 @@ class Product(TimeStampedModel):
         return cls.objects.filter(ecommerce_site=cls.EcommerceSite.AMAZON)
 
     @classmethod
-    def flipkart_products(cls):
-        return cls.objects.filter(ecommerce_site=cls.EcommerceSite.FLIPKART)
-
-    @classmethod
     def get_products(cls, ecommerce_site):
         if ecommerce_site == cls.EcommerceSite.DARAZ:
             return cls.daraz_products()
@@ -160,8 +159,6 @@ class Product(TimeStampedModel):
             return cls.sastobazar_products()
         elif ecommerce_site == cls.EcommerceSite.AMAZON:
             return cls.amazon_products()
-        elif ecommerce_site == cls.EcommerceSite.FLIPKART:
-            return cls.flipkart_products()
         else:
             raise ProductException('Unknown Ecommerce Site.')
 
