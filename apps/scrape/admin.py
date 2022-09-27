@@ -159,7 +159,7 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     def _rating(self, obj: Product):
         return f'{obj.rating} ({obj.rating_count})'
 
-    @admin.display(description='Accessed', ordering='accessed_at')
+    @admin.display(description='Scraped', ordering='accessed_at')
     def _accessed_at(self, obj: Product):
         return naturaltime(obj.accessed_at)
 
