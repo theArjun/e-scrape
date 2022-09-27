@@ -4,11 +4,13 @@ from django.contrib.humanize.templatetags.humanize import naturaltime
 from django.shortcuts import redirect
 from django.urls import reverse
 
+from core.utils.admin import EnhancedAdminMixin
+
 from .models import User
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(EnhancedAdminMixin, BaseUserAdmin):
     """Admin View for User"""
 
     list_display = (

@@ -1,4 +1,7 @@
 from django.contrib import admin
+from django.utils.safestring import mark_safe
+
+from core.utils.admin import EnhancedAdminMixin
 
 from .models import (
     PriceHistory,
@@ -9,45 +12,70 @@ from .models import (
 
 
 @admin.register(SearchQuery)
-class SearchQueryAdmin(admin.ModelAdmin):
-    list_display = ('id', 'created', 'modified', 'query')
+class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
+    list_display = ('created', 'query')
     list_filter = ('created', 'modified')
 
 
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     list_display = (
-        'id',
-        'created',
         'modified',
         'name',
         'price',
-        'description',
         'vendor',
-        'link',
+        '_link',
         'rating',
         'rating_count',
         'review_count',
         'total_results',
         'accessed_at',
-        'sku',
-        'asin',
-        'code',
-        'status',
-        'ecommerce_site',
+        '_unique_id',
+        '_ecommerce_site',
     )
-    list_filter = ('created', 'modified', 'accessed_at')
+    list_filter = (
+        'created',
+        'modified',
+        'accessed_at',
+        'status',
+    )
     raw_id_fields = ('search_queries', )
     search_fields = ('name', )
 
+    @admin.display(description='Ecommerce Site', ordering='ecommerce_site')
+    def _ecommerce_site(self, obj):
+        css_mappings = {
+            'DEFAULT': 'success',
+            'DARAZ': 'warning',
+            'BIZBAZAR': 'danger',
+            'AMAZON': 'primary',
+            'SASTOBAZAR': 'info',
+            'FLIPKART': 'secondary',
+        }
+
+        css = css_mappings.get(obj.ecommerce_site, 'DEFAULT')
+        return mark_safe(
+            f'<span class="badge bg-{css}">{obj.ecommerce_site}</span>')
+
+    @admin.display(description='Unique ID', ordering='name')
+    def _unique_id(self, obj: Product):
+        for code, value in obj.get_unique_id().items():
+            return f'{code.upper()} = {value}'
+
+    @admin.display(description='Link', ordering='name')
+    def _link(self, obj: Product):
+        return mark_safe(
+            f'<a href="{obj.link}" target="_blank"><i class="fas fa-link"></i></a>'
+        )
+
 
 @admin.register(ProductSearchQuery)
-class ProductSearchQueryAdmin(admin.ModelAdmin):
-    list_display = ('id', 'product', 'search_query', 'timestamp')
+class ProductSearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
+    list_display = ('product', 'search_query', 'timestamp')
     list_filter = ('product', 'search_query', 'timestamp')
 
 
 @admin.register(PriceHistory)
-class PriceHistoryAdmin(admin.ModelAdmin):
-    list_display = ('id', 'product', 'price', 'timestamp')
+class PriceHistoryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
+    list_display = ('product', 'price', 'timestamp')
     list_filter = ('product', 'timestamp')

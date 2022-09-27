@@ -79,8 +79,14 @@ class Product(TimeStampedModel):
             raise ProductException('SKU, ASIN or Code is required.')
 
     def get_unique_id(self):
-        if any([self.sku, self.asin, self.code]):
-            return self.sku or self.asin or self.code
+        if self.asin:
+            return {'asin': self.asin}
+        elif self.sku:
+            return {'sku': self.sku}
+        elif self.code:
+            return {'code': self.code}
+        else:
+            return {'NA': 'NA'}
 
     @classmethod
     def already_exists(cls, asin=None, sku=None, code=None):
