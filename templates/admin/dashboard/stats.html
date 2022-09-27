@@ -19,7 +19,10 @@
                                 </div>
                                 <div class="col-auto">
                                     <div class="icon icon-shape text-white rounded-circle shadow">
-                                        <img src="{% static 'images/daraz.png' %}" alt="daraz" width="30px">
+                                        <a href="{% url 'admin:scrape_product_changelist' %}?ecommerce_site__exact=DARAZ">
+                                            <img src="{% static 'images/daraz.png' %}"
+                                                 alt="daraz" width="25px">
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -39,7 +42,10 @@
                                 </div>
                                 <div class="col-auto">
                                     <div class="icon icon-shape rounded-circle shadow">
-                                        <img src="{% static 'images/bizbazar.png' %}" alt="bizbazar" width="30px">
+                                        <a href="{% url 'admin:scrape_product_changelist' %}?ecommerce_site__exact=BIZBAZAR">
+                                            <img src="{% static 'images/bizbazar.png' %}"
+                                                 alt="bizbazar" width="30px">
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -59,7 +65,10 @@
                                 </div>
                                 <div class="col-auto">
                                     <div class="icon icon-shape rounded-circle shadow">
-                                        <img src="{% static 'images/sastodeal.png' %}" alt="sastodeal" width="30px">
+                                        <a href="{% url 'admin:scrape_product_changelist'%}?ecommerce_site__exact=SASTODEAL">
+                                        <img src="{% static 'images/sastodeal.png' %}"
+                                             alt="sastodeal" width="30px">
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -79,7 +88,10 @@
                                 </div>
                                 <div class="col-auto">
                                     <div class="icon icon-shape rounded-circle shadow">
-                                        <img src="{% static 'images/amazon.png' %}" alt="amazon" width="30px">
+                                        <a href="{% url 'admin:scrape_product_changelist'%}?ecommerce_site__exact=AMAZON">
+                                        <img src="{% static 'images/amazon.png' %}"
+                                             alt="amazon" width="30px">
+                                        </a>
                                     </div>
                                 </div>
                             </div>
