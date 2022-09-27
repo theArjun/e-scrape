@@ -1,12 +1,14 @@
-import pandas as pd
 import scrapy
+
+import pandas as pd
 from fake_useragent import UserAgent
 
-from utils.data import (
+from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
-from utils.numbers import sanitize_price
+from core.utils.numbers import sanitize_price
+
 
 UA = UserAgent()
 

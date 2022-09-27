@@ -1,4 +1,5 @@
 import scrapy
+
 from itemloaders.processors import (
     MapCompose,
     TakeFirst,
@@ -8,7 +9,7 @@ from w3lib.html import (
     strip_html5_whitespace,
 )
 
-from utils.numbers import sanitize_price
+from core.utils.numbers import sanitize_price
 
 
 class ProductScraperItem(scrapy.Item):

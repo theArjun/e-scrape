@@ -1,16 +1,17 @@
 import scrapy
-from fake_useragent import UserAgent
 from scrapy.http.response.html import HtmlResponse
 from scrapy.loader import ItemLoader
 
+from fake_useragent import UserAgent
+
+from core.utils.data import (
+    ECOMMERCE_SITES,
+    Site,
+)
 from ecommerce.items import ProductScraperItem
 from ecommerce.products import (
     get_products,
     get_url_param,
-)
-from utils.data import (
-    ECOMMERCE_SITES,
-    Site,
 )
 
 
