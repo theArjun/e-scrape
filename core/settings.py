@@ -15,6 +15,9 @@ from pathlib import Path
 
 from decouple import config
 
+from core.config.baton import *  # noqa F403
+
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 PROJECT_DIR = BASE_DIR / 'core'
@@ -36,6 +39,8 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    # Pre loaded apps
+    'baton',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -50,6 +55,9 @@ INSTALLED_APPS = [
     # Local apps
     'users',
     'scrape',
+
+    # Last loaded apps
+    'baton.autodiscover',
 ]
 
 MIDDLEWARE = [
@@ -148,3 +156,4 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'users.User'
+
