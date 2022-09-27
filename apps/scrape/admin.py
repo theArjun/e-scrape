@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.humanize.templatetags.humanize import naturaltime
 from django.utils.safestring import mark_safe
 
 from core.utils.admin import EnhancedAdminMixin
@@ -20,23 +21,20 @@ class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
 @admin.register(Product)
 class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     list_display = (
-        'modified',
         'name',
         'price',
         'vendor',
         '_link',
-        'rating',
-        'rating_count',
-        'review_count',
+        '_rating',
         'total_results',
-        'accessed_at',
         '_unique_id',
+        '_image',
         '_ecommerce_site',
+        '_accessed_at',
     )
     list_filter = (
-        'created',
-        'modified',
         'accessed_at',
+        'ecommerce_site',
         'status',
     )
     raw_id_fields = ('search_queries', )
@@ -50,7 +48,6 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
             'BIZBAZAR': 'danger',
             'AMAZON': 'primary',
             'SASTOBAZAR': 'info',
-            'FLIPKART': 'secondary',
         }
 
         css = css_mappings.get(obj.ecommerce_site, 'DEFAULT')
@@ -67,6 +64,19 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         return mark_safe(
             f'<a href="{obj.link}" target="_blank"><i class="fas fa-link"></i></a>'
         )
+
+    @admin.display(description='Image', ordering='name')
+    def _image(self, obj: Product):
+        return mark_safe(
+            f'<img src="{obj.image_link}" width="30" height="30" />')
+
+    @admin.display(description='Rating', ordering='rating')
+    def _rating(self, obj: Product):
+        return f'{obj.rating} ({obj.rating_count})'
+
+    @admin.display(description='Accessed', ordering='accessed_at')
+    def _accessed_at(self, obj: Product):
+        return naturaltime(obj.accessed_at)
 
 
 @admin.register(ProductSearchQuery)
