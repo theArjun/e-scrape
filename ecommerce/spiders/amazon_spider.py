@@ -4,11 +4,6 @@ from scrapy.http.response.html import HtmlResponse
 from scrapy.loader import ItemLoader
 
 from ecommerce.items import ProductScraperItem
-from ecommerce.models import (
-    Product,
-    SearchQuery,
-    init,
-)
 from ecommerce.products import (
     get_products,
     get_url_param,
@@ -18,42 +13,8 @@ from utils.data import (
     Site,
 )
 
+
 UA = UserAgent()
-
-
-async def save_to_db(item: ProductScraperItem, search_query: str):
-    """
-    Save the scraped data to the database.
-    """
-    await init()
-    query = search_query.strip().lower()
-    _search_query, created = await SearchQuery.get_or_create(query=query)
-    asin = item.get('asin')
-    if await Product.already_exists(asin=asin):
-        _product = await Product.get_product(asin=asin)
-
-        # Update search query
-        if not _product.search_query_exists(query=query):
-            _product.search_queries.add(_search_query)
-            await _product.save()
-
-        # Check if price has changed
-        current_price = item.get('price')
-        if _product.price != current_price:
-            await _product.update_price(current_price)
-        return
-    else:
-        _product = await Product.create(name=item['name'],
-                                        price=item['price'],
-                                        image=item['main_image'],
-                                        description=item['meta_description'],
-                                        vendor=item['meta_keywords'],
-                                        link=item['link'],
-                                        rating=item['rating'],
-                                        rating_count=item['rating_count'])
-    _product.search_queries.add(_search_query)
-    await _product.save()
-    print(_product.name)
 
 
 class AmazonSpider(scrapy.Spider):

@@ -5,7 +5,8 @@ from webdriver_manager.chrome import ChromeDriverManager
 
 def get_driver():
     """
-    This function returns a webdriver object.
+    > Create options, start maximized, disable notifications, create driver, return driver
+    :return: A webdriver object
     """
     # Create options
     options = webdriver.ChromeOptions()

@@ -23,6 +23,12 @@ def sanitize_price(price: str) -> Union[float, str]:
 
 
 def get_digits(string):
+    """
+    It takes a string, removes all non-digit characters, and returns the resulting integer
+
+    :param string: The string to search for digits
+    :return: the integer value of the string.
+    """
     _str = ''.join([i for i in string if i.isdigit()])
     try:
         return int(_str)

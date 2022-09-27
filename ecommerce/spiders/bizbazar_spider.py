@@ -74,11 +74,13 @@ class BizbazarSpider(scrapy.Spider):
     def parse_items(self, response: HtmlResponse, **kwargs):
 
         search_query = response.meta['search_query']
+        ic(search_query, response.text)
         loader: ItemLoader = ItemLoader(item=ProductScraperItem(),
                                         response=response)
-        loader.add_css('name', 'h1.ut2-pb__title::text')
-        loader.add_css('price', 'span.ty-price::text')
-        loader.add_css('rating', 'div.ty-product-review-reviews-stars::text')
+        # ic(loader.load_item())
+        # loader.add_css('name', 'h1.ut2-pb__title::text')
+        # loader.add_css('price', 'span.ty-price::text')
+        # loader.add_css('rating', 'div.ty-product-review-reviews-stars::text')
         # loader.add_css('rating_count', 'div#product_rating::text')
         # loader.add_css('link', response.url)
         # loader.add_css('meta_description', 'div.product_image img::attr(src)')

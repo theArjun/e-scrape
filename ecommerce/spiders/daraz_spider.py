@@ -1,8 +1,16 @@
-import pandas as pd
 import scrapy
 from fake_useragent import UserAgent
+from scrapy.http.response.html import HtmlResponse
 
-from utils.data import ECOMMERCE_SITES
+from ecommerce.items import ProductScraperItem
+from ecommerce.products import (
+    get_products,
+    get_url_param,
+)
+from utils.data import (
+    ECOMMERCE_SITES,
+    Site,
+)
 
 
 UA = UserAgent()
@@ -12,38 +20,20 @@ class DarazSpider(scrapy.Spider):
 
     name = 'daraz'
 
-    @classmethod
-    def get_products(cls):
-        product_data = pd.read_excel(
-            'data/products.xlsx',
-            sheet_name='Default',
-        )
-        for index, row in product_data.iterrows():
-
-            # For now, don't crawl more than 4 products.
-            if index == 1:
-                break
-
-            is_done = row['Done']
-            if is_done == 1:
-                continue
-            yield index, row
-
-    @classmethod
-    def get_url_param(cls, name):
-        return name.replace(' ', '+')
-
     def start_requests(self):
 
-        base_url = ECOMMERCE_SITES['Daraz']
+        base_url = ECOMMERCE_SITES[Site.DARAZ.value]
         referrer_url = None
 
-        for index, row in DarazSpider.get_products():
-            product = row['Product']
-            url = base_url.format(DarazSpider.get_url_param(product))
+        for index, row in get_products():
+            name = row['Product']
+            url = base_url.format(get_url_param(name))
             request = scrapy.Request(url=url,
                                      callback=self.parse,
-                                     meta={'index': index},
+                                     meta={
+                                         'index': index,
+                                         'search_query': name
+                                     },
                                      headers={
                                          'Referer': referrer_url,
                                          'User-Agent': UA.random,
@@ -57,4 +47,11 @@ class DarazSpider(scrapy.Spider):
         # box_item = selector.xpath('//div/@data-qa-locator').extract()
         # box_item = response.css('div::attr(data-qa-locator)').extract_first()
         # print(box_item)
-        yield response.text
+        index = response.meta['index']
+        search_query = response.meta['search_query']
+        if index == 1:
+            return
+
+        referrer_url = None
+
+        # Iterate over the paginated results.
