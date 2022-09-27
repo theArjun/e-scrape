@@ -34,9 +34,9 @@ class Product(TimeStampedModel):
 
     name = models.CharField(max_length=255, verbose_name=_('Name'))
     price = models.CharField(max_length=255, verbose_name=_('Price'))
-    description = models.TextField(verbose_name=_('Description'))
+    description = models.TextField(verbose_name=_('Description'), null=True, blank=True)
     vendor = models.CharField(max_length=255, verbose_name=_('Vendor'))
-    link = models.CharField(max_length=255, verbose_name=_('Link'))
+    link = models.CharField(max_length=500, verbose_name=_('Link'))
     rating = models.CharField(max_length=255, verbose_name=_('Rating'))
     rating_count = models.CharField(max_length=255,
                                     verbose_name=_('Rating Count'))

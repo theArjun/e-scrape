@@ -67,12 +67,11 @@ class AmazonSpider(scrapy.Spider):
                 referrer_url = link.get()
                 yield request
 
-    async def parse_items(self, response: HtmlResponse, **kwargs) -> None:
+    def parse_items(self, response: HtmlResponse, **kwargs) -> None:
         """
         We're using the ItemLoader class to load the ProductScraperItem class,
         and then we're adding the data we want to scrape to the loader
 
-        :param response: The response object that was returned from the request
         """
         search_query = response.meta['search_query']
         loader: ItemLoader = ItemLoader(item=ProductScraperItem(),
@@ -89,6 +88,4 @@ class AmazonSpider(scrapy.Spider):
         loader.add_css('main_image', 'div#imgTagWrapperId img::attr(src)')
         loader.add_css('asin', 'input#ASIN::attr(value)')
         loader.add_css('vendor', 'a#bylineInfo::text')
-        item = loader.load_item()
-        # await save_to_db(item, search_query)
-        yield item
+        yield loader.load_item()
