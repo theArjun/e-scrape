@@ -54,7 +54,7 @@ class AmazonSpider(scrapy.Spider):
         for product in response.css('div.s-result-item'):
             if link := product.css('a.a-link-normal.a-text-normal::attr(href)'):
                 request = response.follow(link.get(),
-                                          callback=self.parse_items,
+                                          callback=self.parse_product,
                                           meta={
                                               'index': index,
                                               'search_query': search_query
@@ -66,9 +66,9 @@ class AmazonSpider(scrapy.Spider):
                 referrer_url = link.get()
                 yield request
 
-    def parse_items(self, response: HtmlResponse, **kwargs) -> None:
+    def parse_product(self, response: HtmlResponse, **kwargs) -> None:
         """
-        We're using the ItemLoader class to load the ProductScraperItem class,
+        We're using the ItemLoader class to load the AmazonProductScraperItem class,
         and then we're adding the data we want to scrape to the loader
 
         """
