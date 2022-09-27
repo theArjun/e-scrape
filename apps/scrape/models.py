@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+
 from model_utils.models import TimeStampedModel
 
 from .exceptions import ProductException
@@ -32,44 +33,45 @@ class Product(TimeStampedModel):
         SASTOBAZAR = 'SASTOBAZAR', _('SastoBazaar')
         AMAZON = 'AMAZON', _('Amazon')
 
+    # General Fields
     name = models.CharField(max_length=255, verbose_name=_('Name'))
     price = models.CharField(max_length=255, verbose_name=_('Price'))
-    description = models.TextField(verbose_name=_('Description'), null=True, blank=True)
-    vendor = models.CharField(max_length=255, verbose_name=_('Vendor'))
     link = models.CharField(max_length=500, verbose_name=_('Link'))
-    rating = models.CharField(max_length=255, verbose_name=_('Rating'))
-    rating_count = models.CharField(max_length=255,
-                                    verbose_name=_('Rating Count'))
-    review_count = models.IntegerField(verbose_name=_('Review Count'))
+    image_link = models.CharField(_('Image Link'), null=True, blank=True, max_length=500)
+    vendor = models.CharField(max_length=255, verbose_name=_('Vendor'))
+    description = models.TextField(verbose_name=_('Description'), null=True, blank=True)
+    ecommerce_site = models.CharField(max_length=10,
+                                      choices=EcommerceSite.choices,
+                                      default=EcommerceSite.DEFAULT,
+                                      verbose_name=_('Ecommerce Site'))
+
+    # Meta Fields
+    sku = models.CharField(max_length=255, verbose_name=_('SKU'), unique=True, null=True, blank=True)
+    asin = models.CharField(max_length=255, verbose_name=_('ASIN'), unique=True, null=True, blank=True)
+    code = models.CharField(max_length=255, verbose_name=_('Code'), unique=True, null=True, blank=True)
     total_results = models.IntegerField(verbose_name=_('Total Results'))
+    status = models.CharField(max_length=10,
+                              choices=ProductStatus.choices,
+                              default=ProductStatus.ACTIVE,
+                              verbose_name=_('Status'))
+    # Rating Fields
+    rating = models.CharField(max_length=255, verbose_name=_('Rating'), null=True, blank=True)
+    rating_count = models.CharField(max_length=255,
+                                    verbose_name=_('Rating Count'), null=True, blank=True)
+    review_count = models.IntegerField(verbose_name=_('Review Count'), null=True, blank=True)
+
+    # SEO Fields
+    meta_name = models.TextField(verbose_name=_('Meta Name'), null=True, blank=True)
+    meta_description = models.TextField(verbose_name=_('Meta Description'), null=True, blank=True)
+    meta_keywords = models.TextField(verbose_name=_('Meta Keywords'), null=True, blank=True)
+
+    # Misc
     accessed_at = models.DateTimeField(auto_now_add=True,
                                        verbose_name=_('Timestamp'))
     search_queries = models.ManyToManyField(
         SearchQuery,
         through='ProductSearchQuery',
         verbose_name=_('Search Queries'),
-    )
-    sku = models.CharField(max_length=255, verbose_name=_('SKU'), unique=True, null=True, blank=True)
-    asin = models.CharField(max_length=255, verbose_name=_('ASIN'), unique=True, null=True, blank=True)
-    code = models.CharField(max_length=255, verbose_name=_('Code'), unique=True, null=True, blank=True)
-
-    meta_name = models.TextField(verbose_name=_('Meta Name'), null=True, blank=True)
-    meta_description = models.TextField(verbose_name=_('Meta Description'), null=True, blank=True)
-    meta_keywords = models.TextField(verbose_name=_('Meta Keywords'), null=True, blank=True)
-
-    image_link = models.CharField(_('Image Link'), null=True, blank=True, max_length=500)
-
-    status = models.CharField(
-        max_length=10,
-        choices=ProductStatus.choices,
-        default=ProductStatus.ACTIVE,
-        verbose_name=_('Status')
-    )
-    ecommerce_site = models.CharField(
-        max_length=10,
-        choices=EcommerceSite.choices,
-        default=EcommerceSite.DEFAULT,
-        verbose_name=_('Ecommerce Site')
     )
 
     objects = ProductManager()

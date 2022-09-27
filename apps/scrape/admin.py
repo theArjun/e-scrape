@@ -75,6 +75,7 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
                 'fields': (
                     'name',
                     'price',
+                    'link',
                     'image_link',
                     'vendor',
                     'ecommerce_site',
@@ -114,7 +115,15 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
                 ),
             },
         ),
+        (
+            'Others',
+            {
+                'fields': ('accessed_at', ),
+            },
+        ),
     )
+
+    readonly_fields = ('accessed_at', )
 
     @admin.display(description='Ecommerce Site', ordering='ecommerce_site')
     def _ecommerce_site(self, obj):
