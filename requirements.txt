@@ -4,7 +4,6 @@ isort==5.10.1
 yapf==0.32.0
 
 # Global Requirements
-asyncpg==0.26.0
 django==3.2.15
 django_baton==2.4.1
 django-extensions==3.2.1
@@ -18,5 +17,6 @@ pillow==9.2.0
 psycopg2-binary==2.9.3
 requests==2.28.1
 scrapy==2.6.2
+scrapy-djangoitem==1.1.1
 python-decouple==3.6
 yaspin==2.2.0
