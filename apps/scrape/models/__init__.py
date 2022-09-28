@@ -14,8 +14,8 @@ class SearchQuery(TimeStampedModel):
     query = models.CharField(max_length=255, unique=True)
 
     class Meta:
-        verbose_name = _('Search Query')
-        verbose_name_plural = _('Search Queries')
+        verbose_name = _('Product Search')
+        verbose_name_plural = _('Product Searches')
 
     def __str__(self):
         return self.query
