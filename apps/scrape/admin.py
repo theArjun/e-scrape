@@ -45,8 +45,17 @@ class PriceHistoryInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
-    list_display = ('name', 'price', 'vendor', '_link', '_rating', '_unique_id',
-                    '_image', '_ecommerce_site', '_accessed_at', '_chart')
+    list_display = (
+        '_unique_id',
+        'name',
+        'price',
+        'vendor',
+        '_image',
+        '_chart',
+        '_link',
+        '_ecommerce_site',
+        '_accessed_at',
+    )
     list_filter = (
         'accessed_at',
         'ecommerce_site',
@@ -115,7 +124,7 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
 
     readonly_fields = ('accessed_at', )
 
-    @admin.display(description='Ecommerce Site', ordering='ecommerce_site')
+    @admin.display(description='Site', ordering='ecommerce_site')
     def _ecommerce_site(self, obj):
         css_mappings = {
             'DEFAULT': 'success',
@@ -129,7 +138,7 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         return mark_safe(
             f'<span class="badge bg-{css}">{obj.ecommerce_site}</span>')
 
-    @admin.display(description='Unique ID', ordering='name')
+    @admin.display(description='ID', ordering='name')
     def _unique_id(self, obj: Product):
         for code, value in obj.get_unique_id().items():
             return f'{value}'
