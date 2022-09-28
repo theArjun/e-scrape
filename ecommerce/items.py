@@ -23,6 +23,7 @@ class ProductScraperItem(DjangoItem):
     price = scrapy.Field(input_processor=MapCompose(remove_tags,
                                                     sanitize_price),
                          output_processor=TakeFirst())
+    image_link = scrapy.Field(output_processor=TakeFirst())
     rating = scrapy.Field(input_processor=MapCompose(remove_tags),
                           output_processor=TakeFirst())
     rating_count = scrapy.Field(input_processor=MapCompose(remove_tags),
@@ -32,7 +33,6 @@ class ProductScraperItem(DjangoItem):
                                     output_processor=TakeFirst())
     meta_keywords = scrapy.Field(output_processor=TakeFirst())
     meta_title = scrapy.Field(output_processor=TakeFirst())
-    main_image = scrapy.Field(output_processor=TakeFirst())
     vendor = scrapy.Field(output_processor=TakeFirst())
 
 

@@ -84,7 +84,7 @@ class AmazonSpider(scrapy.Spider):
                        'meta[name="description"]::attr(content)')
         loader.add_css('meta_keywords', 'meta[name="keywords"]::attr(content)')
         loader.add_css('meta_title', 'meta[name="title"]::attr(content)')
-        loader.add_css('main_image', 'div#imgTagWrapperId img::attr(src)')
+        loader.add_css('image_link', 'div#imgTagWrapperId img::attr(src)')
         loader.add_css('asin', 'input#ASIN::attr(value)')
         loader.add_css('vendor', 'a#bylineInfo::text')
         yield loader.load_item()
