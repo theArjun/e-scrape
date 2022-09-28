@@ -78,7 +78,10 @@ class BizbazarSpider(scrapy.Spider):
                                         response=response)
         loader.add_css('name', 'h1.ut2-pb__title > bdi')
         loader.add_css('price', 'span.ty-price')
-        loader.add_css('image_link', 'img.ty-pict.cm-image::attr(src)')
+        loader.add_css(
+            'image_link',
+            'a.cm-image-previewer.cm-previewer.ty-previewer img.ty-pict.cm-image::attr(src)'
+        )
         loader.add_css('rating', 'div.ty-product-review-reviews-stars')
         loader.add_css('rating_count', 'div#product_rating')
         loader.add_value('link', product_url)
