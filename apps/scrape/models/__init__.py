@@ -12,7 +12,6 @@ from .managers import ProductManager
 
 class SearchQuery(TimeStampedModel):
     query = models.CharField(max_length=255, unique=True)
-    total_results = models.IntegerField(verbose_name=_('Total Results'))
 
     class Meta:
         verbose_name = _('Search Query')

@@ -1,0 +1,64 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block branding %}
+    <a href="{% url 'admin:index' %}">
+        <h1 id="site-name">{% trans 'E-Scrape' %}</h1>
+    </a>
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <p class="text-center h4">{{ name }}</p>
+    </div>
+
+    <canvas id="price_history_chart"></canvas>
+
+    <script
+            src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.js">
+    </script>
+
+    <script>
+        window.onload = function () {
+            document.title = "{{ name }} Chart | E-Scrape";
+
+            let headers = new Headers();
+            headers.append("Content-Type", "application/json");
+            headers.append("Accept", "application/json");
+
+            let requestOptions = {
+                method: 'GET', headers: headers, redirect: 'follow'
+            };
+
+            fetch('{% url 'scrape:chart_data' id %}',
+                requestOptions)
+                .then(response => response.json())
+                .then(response_json => {
+                    console.log(response_json);
+                    let data = {
+                        labels: response_json?.date,
+                        datasets: [{
+                            label: 'Price History',
+                            data: response_json?.price,
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1
+                        }]
+                    };
+                    let options = {
+                        plugins: {
+                            title: {
+                                align: 'start',
+                                display: true,
+                                text: 'Chart.js Bar Chart'
+                            }
+                        }
+                    }
+                    let chart = new Chart("price_history_chart", {
+                        type: "bar", data: data, options: options
+                    });
+                })
+        }
+    </script>
+{% endblock content %}
+

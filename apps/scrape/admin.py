@@ -10,6 +10,7 @@ from .models import (
     ProductSearchQuery,
     SearchQuery,
 )
+from .views import ChartView
 
 
 @admin.register(SearchQuery)
@@ -44,17 +45,8 @@ class PriceHistoryInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
-    list_display = (
-        'name',
-        'price',
-        'vendor',
-        '_link',
-        '_rating',
-        '_unique_id',
-        '_image',
-        '_ecommerce_site',
-        '_accessed_at',
-    )
+    list_display = ('name', 'price', 'vendor', '_link', '_rating', '_unique_id',
+                    '_image', '_ecommerce_site', '_accessed_at', '_chart')
     list_filter = (
         'accessed_at',
         'ecommerce_site',
@@ -160,6 +152,22 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     @admin.display(description='Scraped', ordering='accessed_at')
     def _accessed_at(self, obj: Product):
         return naturaltime(obj.accessed_at)
+
+    @admin.display(description='Chart', ordering='name')
+    def _chart(self, obj: Product):
+        return mark_safe(
+            f'<a href="{obj.id}/chart/" target="_blank"><i class="fas fa-chart-line"></i></a>'
+        )
+
+    def get_urls(self):
+        from django.urls import path
+        urls = super().get_urls()
+        my_urls = [
+            path('<int:product_id>/chart/',
+                 self.admin_site.admin_view(ChartView.as_view()),
+                 name='price_history_chart'),
+        ]
+        return my_urls + urls
 
 
 @admin.register(PriceHistory)
