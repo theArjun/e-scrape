@@ -132,7 +132,7 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     @admin.display(description='Unique ID', ordering='name')
     def _unique_id(self, obj: Product):
         for code, value in obj.get_unique_id().items():
-            return f'{code.upper()} = {value}'
+            return f'{value}'
 
     @admin.display(description='Link', ordering='name')
     def _link(self, obj: Product):

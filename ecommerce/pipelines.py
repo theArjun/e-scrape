@@ -33,7 +33,7 @@ class BizbazarPipeline:
         adapter = ItemAdapter(item)
         if isinstance(item, BizbazarProductScraperItem):
             # Check if ASIN already exists.
-            if Product.already_exists(asin=adapter['asin']):
+            if Product.already_exists(code=adapter['code']):
                 # Update the existing product.
                 product: Product = Product.get_product(code=adapter['code'])
                 # Update only price for now.
@@ -51,7 +51,7 @@ class DarazPipeline:
         adapter = ItemAdapter(item)
         if isinstance(item, DarazProductScraperItem):
             # Check if ASIN already exists.
-            if Product.already_exists(asin=adapter['asin']):
+            if Product.already_exists(sku=adapter['sku']):
                 # Update the existing product.
                 product: Product = Product.get_product(sku=adapter['sku'])
                 # Update only price for now.
@@ -69,7 +69,7 @@ class SastodealPipeline:
         adapter = ItemAdapter(item)
         if isinstance(item, SastoDealProductScraperItem):
             # Check if ASIN already exists.
-            if Product.already_exists(asin=adapter['asin']):
+            if Product.already_exists(sku=adapter['sku']):
                 # Update the existing product.
                 product: Product = Product.get_product(sku=adapter['sku'])
                 # Update only price for now.

@@ -7,10 +7,14 @@ from itemloaders.processors import (
 from scrapy_djangoitem import DjangoItem
 from w3lib.html import (
     remove_tags,
+    replace_escape_chars,
     strip_html5_whitespace,
 )
 
-from core.utils.numbers import sanitize_price
+from core.utils.numbers import (
+    replace_code_text,
+    sanitize_price,
+)
 from scrape.models import Product
 
 
@@ -23,30 +27,42 @@ class ProductScraperItem(DjangoItem):
     price = scrapy.Field(input_processor=MapCompose(remove_tags,
                                                     sanitize_price),
                          output_processor=TakeFirst())
-    image_link = scrapy.Field(output_processor=TakeFirst())
+    image_link = scrapy.Field(input_processor=MapCompose(remove_tags),
+                              output_processor=TakeFirst())
     rating = scrapy.Field(input_processor=MapCompose(remove_tags),
                           output_processor=TakeFirst())
     rating_count = scrapy.Field(input_processor=MapCompose(remove_tags),
                                 output_processor=TakeFirst())
-    link = scrapy.Field(output_processor=TakeFirst())
+    link = scrapy.Field(input_processor=MapCompose(remove_tags),
+                        output_processor=TakeFirst())
     meta_description = scrapy.Field(input_processor=MapCompose(remove_tags),
                                     output_processor=TakeFirst())
-    meta_keywords = scrapy.Field(output_processor=TakeFirst())
-    meta_title = scrapy.Field(output_processor=TakeFirst())
-    vendor = scrapy.Field(output_processor=TakeFirst())
+    meta_keywords = scrapy.Field(input_processor=MapCompose(remove_tags),
+                                 output_processor=TakeFirst())
+    meta_title = scrapy.Field(input_processor=MapCompose(remove_tags),
+                              output_processor=TakeFirst())
+    vendor = scrapy.Field(input_processor=MapCompose(remove_tags),
+                          output_processor=TakeFirst())
 
 
 class AmazonProductScraperItem(ProductScraperItem):
-    asin = scrapy.Field(output_processor=TakeFirst())
+    asin = scrapy.Field(input_processor=MapCompose(remove_tags),
+                        output_processor=TakeFirst())
 
 
 class DarazProductScraperItem(ProductScraperItem):
-    sku = scrapy.Field(output_processor=TakeFirst())
+    sku = scrapy.Field(input_processor=MapCompose(remove_tags),
+                       output_processor=TakeFirst())
+    input_processor = MapCompose(remove_tags),
 
 
 class BizbazarProductScraperItem(ProductScraperItem):
-    code = scrapy.Field(output_processor=TakeFirst())
+    code = scrapy.Field(input_processor=MapCompose(remove_tags,
+                                                   replace_escape_chars,
+                                                   replace_code_text),
+                        output_processor=TakeFirst())
 
 
 class SastoDealProductScraperItem(ProductScraperItem):
-    sku = scrapy.Field(output_processor=TakeFirst())
+    sku = scrapy.Field(input_processor=MapCompose(remove_tags),
+                       output_processor=TakeFirst())

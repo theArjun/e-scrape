@@ -8,18 +8,12 @@ def sanitize_price(price: str) -> Union[float, str]:
     :param price: The price string
     :return: The digits in the price.
     """
-    # Strip the price string.
-    stripped_price = price.strip()
-    # Remove the dollar sign from the price.
-    dollar_removed_price = stripped_price.replace('$', '')
-    # Remove the rupee sign from the price.
-    rupee_removed_price = dollar_removed_price.replace('रू', '')
-    # Remove the comma from the price.
-    comma_removed_price = rupee_removed_price.replace(',', '')
+    sanitized_price = ''.join(
+        char for char in price if char.isdigit() or char == '.')
     try:
-        return float(comma_removed_price)
+        return float(sanitized_price)
     except ValueError:
-        return comma_removed_price
+        return sanitized_price
 
 
 def get_digits(string):
@@ -34,3 +28,7 @@ def get_digits(string):
         return int(_str)
     except ValueError:
         return 0
+
+
+def replace_code_text(str):
+    return str.replace('CODE: ', '')

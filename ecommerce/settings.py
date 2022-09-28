@@ -79,6 +79,7 @@ ROBOTSTXT_OBEY = False
 # See https://docs.scrapy.org/en/latest/topics/item-pipeline.html
 ITEM_PIPELINES = {
     'ecommerce.pipelines.AmazonPipeline': 300,
+    'ecommerce.pipelines.BizbazarPipeline': 300,
 }
 
 # Enable and configure the AutoThrottle extension (disabled by default)

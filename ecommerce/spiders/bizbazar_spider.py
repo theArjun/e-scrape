@@ -9,12 +9,11 @@ from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
-from ecommerce.items import ProductScraperItem
+from ecommerce.items import BizbazarProductScraperItem
 from ecommerce.products import (
     get_products,
     get_url_param,
 )
-
 
 UA = UserAgent()
 
@@ -59,10 +58,11 @@ class BizbazarSpider(scrapy.Spider):
             name_el = product.css('div.ut2-gl__name')
             product_url = name_el.css('a').attrib['href']
             request = response.follow(product_url,
-                                      callback=self.parse_items,
+                                      callback=self.parse_product,
                                       meta={
                                           'index': index,
-                                          'search_query': search_query
+                                          'search_query': search_query,
+                                          'product_url': product_url
                                       },
                                       headers={
                                           'Referer': referrer_url,
@@ -71,22 +71,21 @@ class BizbazarSpider(scrapy.Spider):
             referrer_url = product_url
             yield request
 
-    def parse_items(self, response: HtmlResponse, **kwargs):
+    def parse_product(self, response: HtmlResponse, **kwargs):
 
-        search_query = response.meta['search_query']
-        ic(search_query, response.text)
-        loader: ItemLoader = ItemLoader(item=ProductScraperItem(),
+        product_url = response.meta['product_url']
+        loader: ItemLoader = ItemLoader(item=BizbazarProductScraperItem(),
                                         response=response)
-        # ic(loader.load_item())
-        # loader.add_css('name', 'h1.ut2-pb__title::text')
-        # loader.add_css('price', 'span.ty-price::text')
-        # loader.add_css('rating', 'div.ty-product-review-reviews-stars::text')
-        # loader.add_css('rating_count', 'div#product_rating::text')
-        # loader.add_css('link', response.url)
-        # loader.add_css('meta_description', 'div.product_image img::attr(src)')
-        # loader.add_css('meta_keywords', 'div.product_image img::attr(src)')
-        # loader.add_css('meta_title', 'div.product_image img::attr(src)')
-        # loader.add_css('main_image', 'div.product_image img::attr(src)')
-        loader.add_value('vendor', 'Bizbazar')
-        # loader.add_value('code', get_digits(response.url))
+        loader.add_css('name', 'h1.ut2-pb__title > bdi')
+        loader.add_css('price', 'span.ty-price')
+        loader.add_css('image_link', 'img.ty-pict.cm-image::attr(src)')
+        loader.add_css('rating', 'div.ty-product-review-reviews-stars')
+        loader.add_css('rating_count', 'div#product_rating')
+        loader.add_value('link', product_url)
+        loader.add_css('meta_description',
+                       'meta[name="description"]::attr(content)')
+        loader.add_css('meta_keywords', 'meta[name="keywords"]::attr(content)')
+        loader.add_css('meta_title', 'meta[name="title"]::attr(content)')
+        loader.add_css('code', 'div.ut2-pb__sku')
+        loader.add_css('vendor', 'div.ut2-vendor-block__name > a::text')
         yield loader.load_item()
