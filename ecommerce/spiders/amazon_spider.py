@@ -20,38 +20,32 @@ UA = UserAgent()
 class AmazonSpider(scrapy.Spider):
     name = 'amazon'
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.query = query if (query := kwargs.get('query')) else None
+
     def start_requests(self):
+
         base_url = ECOMMERCE_SITES[Site.AMAZON.value]
-        referrer_url = None
-        for index, row in get_products():
-            name = row['Product']
-            url = base_url.format(get_url_param(name))
-            request = scrapy.Request(url=url,
-                                     callback=self.parse,
-                                     meta={
-                                         'index': index,
-                                         'search_query': name
-                                     },
-                                     headers={
-                                         'Referer': referrer_url,
-                                         'User-Agent': UA.random,
-                                     })
-            referrer_url = url
-            yield request
+
+        name = self.query
+        url = base_url.format(get_url_param(name))
+        yield scrapy.Request(url=url,
+                             callback=self.parse,
+                             meta={'search_query': name},
+                             headers={
+                                 'User-Agent': UA.random,
+                             })
 
     def parse(self, response: HtmlResponse, **kwargs):
 
         # Get the paginated results.
         # For now, don't crawl more than 4 products.
-        index = response.meta['index']
         search_query = response.meta['search_query']
-        if index == 1:
-            return
-
         referrer_url = None
 
         # Iterate over the paginated results.
-        for product in response.css('div.s-result-item'):
+        for index, product in enumerate(response.css('div.s-result-item')):
             if link := product.css('a.a-link-normal.a-text-normal::attr(href)'):
                 request = response.follow(link.get(),
                                           callback=self.parse_product,
