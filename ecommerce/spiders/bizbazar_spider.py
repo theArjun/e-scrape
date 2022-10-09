@@ -3,17 +3,14 @@ from scrapy.http.response.html import HtmlResponse
 from scrapy.loader import ItemLoader
 
 from fake_useragent import UserAgent
-from icecream import ic
 
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
 from ecommerce.items import BizbazarProductScraperItem
-from ecommerce.products import (
-    get_products,
-    get_url_param,
-)
+from ecommerce.products import get_url_param
+
 
 UA = UserAgent()
 
@@ -21,34 +18,26 @@ UA = UserAgent()
 class BizbazarSpider(scrapy.Spider):
     name = 'bizbazar'
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.query = query if (query := kwargs.get('query')) else None
+
     def start_requests(self):
 
         base_url = ECOMMERCE_SITES[Site.BIZBAZAR.value]
-        referrer_url = None
 
-        for index, row in get_products():
-            name = row['Product']
-            url = base_url.format(get_url_param(name))
-            request = scrapy.Request(url=url,
-                                     callback=self.parse,
-                                     meta={
-                                         'index': index,
-                                         'search_query': name
-                                     },
-                                     headers={
-                                         'Referer': referrer_url,
-                                         'User-Agent': UA.random,
-                                     })
-            # The url is used for referrer.
-            referrer_url = url
-            yield request
+        name = self.query
+        url = base_url.format(get_url_param(name))
+        yield scrapy.Request(url=url,
+                             callback=self.parse,
+                             meta={'search_query': name},
+                             headers={
+                                 'User-Agent': UA.random,
+                             })
 
     def parse(self, response: HtmlResponse, **kwargs):
 
-        index = response.meta['index']
         search_query = response.meta['search_query']
-        if index == 1:
-            return
 
         referrer_url = None
 
@@ -60,7 +49,6 @@ class BizbazarSpider(scrapy.Spider):
             request = response.follow(product_url,
                                       callback=self.parse_product,
                                       meta={
-                                          'index': index,
                                           'search_query': search_query,
                                           'product_url': product_url
                                       },
