@@ -68,7 +68,7 @@ BATON = {
                     'type': 'model',
                     'app': 'scrape',
                     'name': 'searchquery',
-                    'label': 'Search Query',
+                    'label': 'Product Search',
                     'icon': 'fas fa-search',
                 },
                 {
