@@ -11,7 +11,6 @@ from core.utils.data import (
 from ecommerce.items import BizbazarProductScraperItem
 from ecommerce.products import get_url_param
 
-
 UA = UserAgent()
 
 
@@ -59,7 +58,8 @@ class BizbazarSpider(scrapy.Spider):
             referrer_url = product_url
             yield request
 
-    def parse_product(self, response: HtmlResponse, **kwargs):
+    @staticmethod
+    def parse_product(response: HtmlResponse, **kwargs):
 
         product_url = response.meta['product_url']
         loader: ItemLoader = ItemLoader(item=BizbazarProductScraperItem(),
