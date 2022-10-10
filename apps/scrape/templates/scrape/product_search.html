@@ -8,8 +8,9 @@
 {% endblock %}
 
 {% block content %}
-    <div class="container">
-        <form action="" method="POST">
+    <div class="container-fluid py-5 text-center">
+        <h1 class="display-5">Search Product</h1>
+        <form action="" method="POST" class="mx-auto">
             {% csrf_token %}
             <div class="input-group">
                 <div class="form-outline">
@@ -18,10 +19,9 @@
                 <button type="submit" class="btn btn-primary" name="all_search">
                     <i class="fas fa-search"></i>
                 </button>
-
             </div>
         </form>
-    </div>
+      </div>
 
     <script>
         window.onload = function () {

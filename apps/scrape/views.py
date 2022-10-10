@@ -8,6 +8,7 @@ from .models import (
     PriceHistory,
     Product,
 )
+from .views_logics import search_product
 
 
 class ChartDataView(View):
@@ -64,5 +65,6 @@ class ProductSearchView(View):
             context = {'form': form}
             return render(request, self.template, context)
         query = form.cleaned_data.get('query')
+        search_product('amazon', query)
         context = {'form': form, 'query': query}
         return render(request, self.template, context)
