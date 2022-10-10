@@ -2,6 +2,7 @@ import scrapy
 from scrapy.http.response.html import HtmlResponse
 from scrapy.loader import ItemLoader
 
+from decouple import config
 from fake_useragent import UserAgent
 
 from core.utils.data import (
@@ -9,10 +10,8 @@ from core.utils.data import (
     Site,
 )
 from ecommerce.items import AmazonProductScraperItem
-from ecommerce.products import (
-    get_products,
-    get_url_param,
-)
+from ecommerce.products import get_url_param
+
 
 UA = UserAgent()
 
@@ -23,6 +22,9 @@ class AmazonSpider(scrapy.Spider):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.query = query if (query := kwargs.get('query')) else None
+        default_product_limit = config('PRODUCT_LIMIT', cast=int)
+        self.product_limit = limit if (
+            limit := kwargs.get('limit')) else default_product_limit
 
     def start_requests(self):
 
@@ -46,6 +48,11 @@ class AmazonSpider(scrapy.Spider):
 
         # Iterate over the paginated results.
         for index, product in enumerate(response.css('div.s-result-item')):
+
+            # Don't scrape more than limit specified by the user.
+            if index == self.product_limit:
+                break
+
             if link := product.css('a.a-link-normal.a-text-normal::attr(href)'):
                 request = response.follow(link.get(),
                                           callback=self.parse_product,

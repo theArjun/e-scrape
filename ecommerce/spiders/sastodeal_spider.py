@@ -9,10 +9,9 @@ from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
-from core.utils.numbers import sanitize_price
 from ecommerce.items import SastoDealProductScraperItem
 from ecommerce.products import get_url_param
-
+from decouple import config
 
 UA = UserAgent()
 
@@ -23,6 +22,9 @@ class SastodealSpider(scrapy.Spider):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.query = query if (query := kwargs.get('query')) else None
+        default_product_limit = config('PRODUCT_LIMIT', cast=int)
+        self.product_limit = limit if (
+            limit := kwargs.get('limit')) else default_product_limit
 
     def start_requests(self):
 
@@ -56,7 +58,12 @@ class SastodealSpider(scrapy.Spider):
             return
         product_list = response.css('ol.products')
         product_css = 'li.item > div.product-item-info'
-        for product in product_list.css(product_css):
+        for index, product in enumerate(product_list.css(product_css)):
+
+            # Don't scrape more than limit specified by the user.
+            if index == self.product_limit:
+                break
+
             product_url = product.css(
                 'strong > a.product-item-link').attrib['href']
             product_image_link = product.css('img::attr(src)').get()

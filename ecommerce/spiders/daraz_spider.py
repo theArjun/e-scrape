@@ -14,6 +14,7 @@ from core.utils.data import (
 )
 from ecommerce.items import DarazProductScraperItem
 from ecommerce.products import get_url_param
+from decouple import config
 
 UA = UserAgent()
 
@@ -24,6 +25,9 @@ class DarazSpider(scrapy.Spider):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.query = query if (query := kwargs.get('query')) else None
+        default_product_limit = config('PRODUCT_LIMIT', cast=int)
+        self.product_limit = limit if (
+            limit := kwargs.get('limit')) else default_product_limit
 
     def start_requests(self):
 
@@ -49,7 +53,7 @@ class DarazSpider(scrapy.Spider):
             url = f'https:{url}' if not url.startswith(
                 'https') and '//www' in url else url
             # Dont scrape more than 2 pages.
-            if index == 2:
+            if index == self.product_limit:
                 break
             request = SplashRequest(url=to_unicode(url),
                                     callback=self.parse_product,

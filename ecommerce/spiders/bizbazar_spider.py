@@ -2,6 +2,7 @@ import scrapy
 from scrapy.http.response.html import HtmlResponse
 from scrapy.loader import ItemLoader
 
+from decouple import config
 from fake_useragent import UserAgent
 
 from core.utils.data import (
@@ -10,6 +11,7 @@ from core.utils.data import (
 )
 from ecommerce.items import BizbazarProductScraperItem
 from ecommerce.products import get_url_param
+
 
 UA = UserAgent()
 
@@ -20,6 +22,9 @@ class BizbazarSpider(scrapy.Spider):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.query = query if (query := kwargs.get('query')) else None
+        default_product_limit = config('PRODUCT_LIMIT', cast=int)
+        self.product_limit = limit if (
+            limit := kwargs.get('limit')) else default_product_limit
 
     def start_requests(self):
 
@@ -42,7 +47,13 @@ class BizbazarSpider(scrapy.Spider):
 
         # Iterate over the paginated results.
         product_list = response.css('div#products_search_pagination_contents')
-        for product in product_list.css('div.ty-column4 > div.ut2-gl__item'):
+        for index, product in enumerate(
+                product_list.css('div.ty-column4 > div.ut2-gl__item')):
+
+            # Don't scrape more than limit specified by the user.
+            if index == self.product_limit:
+                break
+
             name_el = product.css('div.ut2-gl__name')
             product_url = name_el.css('a').attrib['href']
             request = response.follow(product_url,
@@ -80,3 +91,5 @@ class BizbazarSpider(scrapy.Spider):
         loader.add_css('code', 'div.ut2-pb__sku')
         loader.add_css('vendor', 'div.ut2-vendor-block__name > a::text')
         yield loader.load_item()
+
+
