@@ -55,6 +55,7 @@ class AmazonProductScraperItem(ProductScraperItem):
 class DarazProductScraperItem(ProductScraperItem):
     sku = scrapy.Field(input_processor=MapCompose(remove_tags),
                        output_processor=TakeFirst())
+    data = scrapy.Field()
     input_processor = MapCompose(remove_tags),
 
 

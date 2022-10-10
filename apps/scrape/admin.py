@@ -117,7 +117,10 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         (
             'Others',
             {
-                'fields': ('accessed_at', ),
+                'fields': (
+                    'accessed_at',
+                    'data',
+                ),
             },
         ),
     )

@@ -76,6 +76,7 @@ class Product(ScrapeMixin, TimeStampedModel):
         verbose_name=_('Search Queries'),
     )
 
+    data = models.TextField(verbose_name=_('Data'), null=True, blank=True)
     objects = ProductManager()
     tracker = FieldTracker(fields=[
         'price',
