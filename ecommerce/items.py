@@ -41,7 +41,9 @@ class ProductScraperItem(DjangoItem):
                                  output_processor=TakeFirst())
     meta_title = scrapy.Field(input_processor=MapCompose(remove_tags),
                               output_processor=TakeFirst())
-    vendor = scrapy.Field(input_processor=MapCompose(remove_tags),
+    vendor = scrapy.Field(input_processor=MapCompose(remove_tags,
+                                                     replace_escape_chars,
+                                                     strip_html5_whitespace),
                           output_processor=TakeFirst())
 
 

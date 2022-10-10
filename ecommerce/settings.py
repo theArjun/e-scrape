@@ -97,6 +97,7 @@ HTTPCACHE_STORAGE = 'scrapy_splash.SplashAwareFSCacheStorage'
 ITEM_PIPELINES = {
     'ecommerce.pipelines.AmazonPipeline': 300,
     'ecommerce.pipelines.BizbazarPipeline': 300,
+    'ecommerce.pipelines.SastodealPipeline': 300,
 }
 
 # Enable and configure the AutoThrottle extension (disabled by default)

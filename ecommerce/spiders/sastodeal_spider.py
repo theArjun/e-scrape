@@ -1,79 +1,107 @@
 import scrapy
+from scrapy.http import HtmlResponse
+from scrapy.loader import ItemLoader
 
-import pandas as pd
 from fake_useragent import UserAgent
+from icecream import ic
 
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
 from core.utils.numbers import sanitize_price
+from ecommerce.items import SastoDealProductScraperItem
+from ecommerce.products import get_url_param
 
 
 UA = UserAgent()
 
 
 class SastodealSpider(scrapy.Spider):
-
     name = 'sastodeal'
 
-    @classmethod
-    def get_products(cls):
-        product_data = pd.read_excel(
-            'data/products.xlsx',
-            sheet_name='Default',
-        )
-        for index, row in product_data.iterrows():
-
-            # For now, don't crawl more than 4 products.
-            if index == 1:
-                break
-
-            is_done = row['Done']
-            if is_done == 1:
-                continue
-            yield index, row
-
-    @classmethod
-    def get_url_param(cls, name):
-        return name.replace(' ', '+')
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.query = query if (query := kwargs.get('query')) else None
 
     def start_requests(self):
 
         base_url = ECOMMERCE_SITES[Site.SASTODEAL.value]
+        name = self.query
+        url = base_url.format(get_url_param(name))
+        yield scrapy.Request(url=url,
+                             callback=self.parse,
+                             meta={'search_query': name},
+                             headers={
+                                 'User-Agent': UA.random,
+                             })
+
+    def parse(self, response: HtmlResponse, **kwargs):
+
+        search_query = response.meta['search_query']
         referrer_url = None
 
-        for index, row in SastodealSpider.get_products():
-            product = row['Product']
-            url = base_url.format(SastodealSpider.get_url_param(product))
-            request = scrapy.Request(url=url,
-                                     callback=self.parse,
-                                     meta={'index': index},
-                                     headers={
-                                         'Referer': referrer_url,
-                                         'User-Agent': UA.random,
-                                     })
-            # The url is used for referrer.
-            referrer_url = url
-            yield request
+        # Check if the page is paginated list or the product page.
+        attribute = 'itemscope'
+        value = 'itemscope'
+        # Check if the xpath is present.
+        if response.xpath(f'//body[@{attribute}="{value}"]'):
+            self.parse_product(response)
 
-    def parse(self, response, **kwargs):
         message_notice: str = response.css('div.message::text').get()
         prompt_message = 'Your search returned no results.'
         if prompt_message in message_notice:
-            return None
-
+            ic('No results found.')
+            products_count = 0
+            return
         product_list = response.css('ol.products')
-        for product in product_list.css(
-                'li.item > div.product-item-info > div.product-item-details'):
-            product_name = product.css(
-                'strong > a.product-item-link::text').get().strip()
-            product_price = sanitize_price(
-                product.css('span.price::text').get().strip())
+        product_css = 'li.item > div.product-item-info'
+        for product in product_list.css(product_css):
             product_url = product.css(
                 'strong > a.product-item-link').attrib['href']
-            yield {
-                'product_name': product_name,
-                'product_price': product_price,
-                'product_url': product_url,
-            }
+            product_image_link = product.css('img::attr(src)').get()
+            request = scrapy.Request(
+                url=product_url,
+                callback=self.parse_product,
+                meta={
+                    'search_query': search_query,
+                    'product_image_link': product_image_link,
+                },
+                headers={
+                    'User-Agent': UA.random,
+                    'referrer_url': referrer_url,
+                })
+            referrer_url = product_url
+            yield request
+
+    @staticmethod
+    def parse_product(response: HtmlResponse, **kwargs):
+
+        search_query = response.meta['search_query']
+        product_image_link = response.meta.get('product_image_link')
+
+        # Check if the page is paginated list or the product page.
+        attribute = 'itemscope'
+        value = 'itemscope'
+        # Check if the xpath is present.
+        if not response.xpath(f'//body[@{attribute}="{value}"]'):
+            return
+
+        loader = ItemLoader(item=SastoDealProductScraperItem(),
+                            response=response)
+
+        loader.add_value('link', response.url)
+        loader.add_xpath('name', '//h1[@class="page-title"]/span/text()')
+        loader.add_css('price', 'span.price::text')
+        loader.add_css(
+            'sku', '#product-attribute-specs-table > span:nth-child(3)::text')
+        loader.add_value('image_link', product_image_link)
+        loader.add_css('meta_title', 'title::text')
+        loader.add_css('meta_description',
+                       'meta[name="description"]::attr(content)')
+        loader.add_css('meta_keywords', 'meta[name="keywords"]::attr(content)')
+        loader.add_css('vendor', '#profileconnect::text')
+        loader.add_css('rating', '#product-overall-rating-summary::text')
+        loader.add_xpath('rating_count',
+                         '//span[@itemprop="reviewCount"]/text()')
+        yield loader.load_item()
