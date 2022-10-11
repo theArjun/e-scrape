@@ -10,18 +10,40 @@
 {% block content %}
     <div class="container-fluid py-5 text-center">
         <h1 class="display-5">Search Product</h1>
-        <form action="" method="POST" class="mx-auto">
-            {% csrf_token %}
-            <div class="input-group">
-                <div class="form-outline">
-                    {{ form.query }}
+        <div class="d-flex mt-5">
+            <form action="" method="POST" class="mx-auto">
+                {% csrf_token %}
+                <div class="input-group">
+                    <div class="form-outline" style="min-width: 700px;">
+                        {{ form.query }}
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-primary" name="all_search">
-                    <i class="fas fa-search"></i>
-                </button>
-            </div>
-        </form>
-      </div>
+                <div class="mt-4 ">
+                    <button type="submit" class="btn btn-outline-secondary me-3" name="all_search">
+                        <img src="{% static 'images/daraz.png' %}"
+                             alt="daraz" width="12px">
+                    </button>
+                    <button type="submit" class="btn btn-outline-secondary me-3" name="all_search">
+                        <img src="{% static 'images/sastodeal.png' %}"
+                             alt="daraz" width="15px">
+                    </button>
+                    <button type="submit" class="btn btn-outline-secondary me-3" name="all_search">
+                        <img src="{% static 'images/bizbazar.png' %}"
+                             alt="daraz" width="15px">
+                    </button>
+                    <button type="submit" class="btn btn-outline-secondary me-3" name="all_search">
+                        <img src="{% static 'images/amazon.png' %}"
+                             alt="daraz" width="15px">
+                    </button>
+                    <button type="submit" class="btn btn-outline-secondary me-3" name="all_search">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% include 'scrape/platform_products.html' %}
 
     <script>
         window.onload = function () {

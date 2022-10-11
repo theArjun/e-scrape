@@ -1,0 +1,68 @@
+{% load static %}
+
+<style>
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+</style>
+
+<div class="container">
+    <div class="row">
+        <div class="col-sm-12 col-md-6 col-lg-3">
+            <div class="card mb-4 box-shadow">
+                <div class="card-header">
+                    <h4 class="my-0 font-weight-normal">
+                        <img src="{% static 'images/daraz.png' %}"
+                             alt="daraz" width="15px">
+                        DARAZ
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% include 'scrape/scraped_product_card.html' %}
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-6 col-lg-3">
+            <div class="card mb-4 box-shadow">
+                <div class="card-header">
+                    <h4 class="my-0 font-weight-normal">
+                        <img src="{% static 'images/sastodeal.png' %}"
+                             alt="daraz" width="15px">
+                        SASTODEAL
+                    </h4>
+                </div>
+                <div class="card-body">
+
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-6 col-lg-3">
+            <div class="card mb-4 box-shadow">
+                <div class="card-header">
+                    <h4 class="my-0 font-weight-normal">
+                        <img src="{% static 'images/bizbazar.png' %}"
+                             alt="daraz" width="15px">
+                        BIZBAZAR
+                    </h4>
+                </div>
+                <div class="card-body">
+
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-6 col-lg-3">
+            <div class="card mb-4 box-shadow">
+                <div class="card-header">
+                    <h4 class="my-0 font-weight-normal">
+                        <img src="{% static 'images/amazon.png' %}"
+                             alt="daraz" width="15px">
+                        AMAZON
+                    </h4>
+                </div>
+                <div class="card-body">
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
