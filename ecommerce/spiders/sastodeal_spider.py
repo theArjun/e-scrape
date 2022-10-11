@@ -5,7 +5,7 @@ from scrapy.loader import ItemLoader
 from fake_useragent import UserAgent
 from icecream import ic
 
-from core.exceptions import QueryNotProvided
+from core.utils.exceptions import QueryNotProvided
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,

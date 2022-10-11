@@ -5,14 +5,13 @@ from scrapy.loader import ItemLoader
 from decouple import config
 from fake_useragent import UserAgent
 
-from core.exceptions import QueryNotProvided
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
+from core.utils.exceptions import QueryNotProvided
 from ecommerce.items import AmazonProductScraperItem
 from ecommerce.products import get_url_param
-
 
 UA = UserAgent()
 
@@ -85,4 +84,3 @@ class AmazonSpider(scrapy.Spider):
         loader.add_css('asin', 'input#ASIN::attr(value)')
         loader.add_css('vendor', 'a#bylineInfo::text')
         yield loader.load_item()
-

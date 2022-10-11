@@ -5,13 +5,14 @@ from scrapy.loader import ItemLoader
 from decouple import config
 from fake_useragent import UserAgent
 
-from core.exceptions import QueryNotProvided
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
+from core.utils.exceptions import QueryNotProvided
 from ecommerce.items import BizbazarProductScraperItem
 from ecommerce.products import get_url_param
+
 
 UA = UserAgent()
 
