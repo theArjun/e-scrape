@@ -1,4 +1,5 @@
 import json
+import warnings
 
 import scrapy
 from scrapy.http import HtmlResponse
@@ -16,7 +17,6 @@ from core.utils.data import (
 from core.utils.exceptions import QueryNotProvided
 from ecommerce.items import DarazProductScraperItem
 from ecommerce.products import get_url_param
-
 
 UA = UserAgent()
 
@@ -127,4 +127,4 @@ class DarazSpider(scrapy.Spider):
             loader.add_value('data', data)
             yield loader.load_item()
         except AttributeError:
-            return
+            warnings.warn(f'No data found for {response.url}')
