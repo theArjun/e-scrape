@@ -53,12 +53,14 @@ output_processor = TakeFirst()
 
 
 class AmazonProductScraperItem(ProductScraperItem):
-    asin = scrapy.Field(input_processor=MapCompose(remove_tags),
+    asin = scrapy.Field(input_processor=MapCompose(remove_tags,
+                                                   strip_html5_whitespace),
                         output_processor=TakeFirst())
 
 
 class DarazProductScraperItem(ProductScraperItem):
-    sku = scrapy.Field(input_processor=MapCompose(remove_tags),
+    sku = scrapy.Field(input_processor=MapCompose(remove_tags,
+                                                  strip_html5_whitespace),
                        output_processor=TakeFirst())
     data = scrapy.Field()
     input_processor = MapCompose(remove_tags),
