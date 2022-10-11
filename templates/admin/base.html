@@ -1,29 +1,36 @@
 {% extends 'admin/base.html' %}
 
 {% block extrastyle %}
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&display=swap');
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&display=swap');
 
-    * {
-        font-family: 'Inter', sans-serif;
-    }
+        * {
+            font-family: 'Inter', sans-serif;
+        }
 
-    input {
-        border-radius: 5px;
-        font-family: 'Inter', sans-serif !important;
-        font-size: 12px;
-    }
+        input {
+            border-radius: 5px;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 12px;
+        }
 
-    textarea {
-        border-radius: 5px;
-        font-family: 'Inter', sans-serif !important;
-        font-size: 12px;
-    }
+        textarea {
+            border-radius: 5px;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 12px;
+        }
 
-    select {
-        border-radius: 5px;
-        font-family: 'Inter', sans-serif !important;
-        font-size: 12px;
-    }
-</style>
+        select {
+            border-radius: 5px;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 12px;
+        }
+    </style>
+
+    <script>
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    </script>
 {% endblock extrastyle %}

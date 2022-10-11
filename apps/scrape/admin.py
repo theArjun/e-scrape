@@ -1,7 +1,8 @@
+from typing import List
+
 from django.contrib import admin
 from django.contrib.humanize.templatetags.humanize import naturaltime
 from django.utils.safestring import mark_safe
-
 from core.utils.admin import EnhancedAdminMixin
 
 from .models import (
@@ -12,6 +13,7 @@ from .models import (
 )
 from .views import ChartView
 from django.urls import reverse_lazy
+from django.template.loader import get_template
 
 
 @admin.register(SearchQuery)
@@ -19,7 +21,7 @@ class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     list_display = (
         'created',
         'query',
-        '_products',
+        '_product_composition',
     )
     list_filter = (
         'created',
@@ -28,11 +30,45 @@ class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
 
     change_list_template = 'scrape/searchquery/change_list.html'
 
-    @admin.display(description='Products', ordering='query')
-    def _products(self, obj):
-        count = obj.product_search_queries.count()
-        html = f'<a href="{reverse_lazy("admin:scrape_productsearchquery_changelist")}?search_query__id__exact={obj.id}">{count}</a>'
-        return mark_safe(html)
+    @admin.display(description='Product Composition', ordering='query')
+    def _product_composition(self, obj):
+
+        products: List[ProductSearchQuery] = obj.product_search_queries.all()
+        count = products.count()
+
+        daraz_count = 0
+        sastodeal_count = 0
+        amazon_count = 0
+        bizbazar_count = 0
+
+        for search_query in products:
+            product = search_query.product
+            if product.ecommerce_site == 'DARAZ':
+                daraz_count += 1
+            elif product.ecommerce_site == 'SASTODEAL':
+                sastodeal_count += 1
+            elif product.ecommerce_site == 'AMAZON':
+                amazon_count += 1
+            elif product.ecommerce_site == 'BIZBAZAR':
+                bizbazar_count += 1
+
+        # Filter only non-zero values.
+        data = {
+            'DARAZ': daraz_count,
+            'SASTODEAL': sastodeal_count,
+            'AMAZON': amazon_count,
+            'BIZBAZAR': bizbazar_count,
+        }
+        composition_data = {k: v for k, v in data.items() if v != 0}
+        url = reverse_lazy('admin:scrape_productsearchquery_changelist'
+                          ) + f'?search_query__id__exact={obj.id}'
+        context = {
+            'count': count,
+            'url': url,
+            'composition_data': composition_data,
+        }
+        template = get_template('components/platform_products.html')
+        return mark_safe(template.render(context=context, ))
 
 
 class ProductSearchQueryInline(admin.TabularInline):
