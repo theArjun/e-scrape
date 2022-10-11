@@ -1,3 +1,4 @@
+from icecream import ic
 from itemadapter import ItemAdapter
 
 from ecommerce.items import (
@@ -6,14 +7,22 @@ from ecommerce.items import (
     DarazProductScraperItem,
     SastoDealProductScraperItem,
 )
-from scrape.models import Product
+from scrape.models import (
+    Product,
+    ProductSearchQuery,
+    SearchQuery,
+)
 
 
 class AmazonPipeline:
 
-    def process_item(self, item, spider):
-        adapter = ItemAdapter(item)
+    def process_item(self, item: AmazonProductScraperItem, spider):
+        adapter: ItemAdapter = ItemAdapter(item)
         if isinstance(item, AmazonProductScraperItem):
+            # Fetch the search query and the search index.
+            query = item.pop('search_query')
+            search_index = item.pop('search_index')
+
             # Check if ASIN already exists.
             if Product.already_exists(asin=adapter['asin']):
                 # Update the existing product.
@@ -23,7 +32,26 @@ class AmazonPipeline:
                 product.save()
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.AMAZON
-                item.save()
+
+                # Create a new product.
+                product = item.save()
+
+            # Check if SearchQuery already exists.
+            search_query, created = SearchQuery.objects.get_or_create(
+                query=query)
+            ic(search_query)
+            # Check if ProductSearchQuery already exists.
+            if ProductSearchQuery.objects.filter(
+                    product=product, search_query=search_query).exists():
+                product_search_query: ProductSearchQuery = ProductSearchQuery.objects.get(
+                    product=product, search_query=search_query)
+                # Update search_index.
+                product_search_query.search_index = search_index
+                product_search_query.save()
+            else:
+                ProductSearchQuery.objects.create(product=product,
+                                                  search_query=search_query,
+                                                  search_index=search_index)
         return item
 
 
@@ -32,6 +60,9 @@ class BizbazarPipeline:
     def process_item(self, item, spider):
         adapter = ItemAdapter(item)
         if isinstance(item, BizbazarProductScraperItem):
+            # Fetch the search query and the search index.
+            query = item.pop('search_query')
+            search_index = item.pop('search_index')
             # Check if ASIN already exists.
             if Product.already_exists(code=adapter['code']):
                 # Update the existing product.
@@ -41,7 +72,24 @@ class BizbazarPipeline:
                 product.save()
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.BIZBAZAR
-                item.save()
+                product = item.save()
+
+                # Check if SearchQuery already exists.
+                search_query, created = SearchQuery.objects.get_or_create(
+                    query=query)
+                ic(search_query)
+                # Check if ProductSearchQuery already exists.
+                if ProductSearchQuery.objects.filter(
+                        product=product, search_query=search_query).exists():
+                    product_search_query: ProductSearchQuery = ProductSearchQuery.objects.get(
+                        product=product, search_query=search_query)
+                    # Update search_index.
+                    product_search_query.search_index = search_index
+                    product_search_query.save()
+                else:
+                    ProductSearchQuery.objects.create(product=product,
+                                                      search_query=search_query,
+                                                      search_index=search_index)
         return item
 
 
@@ -50,6 +98,9 @@ class DarazPipeline:
     def process_item(self, item, spider):
         adapter = ItemAdapter(item)
         if isinstance(item, DarazProductScraperItem):
+            # Fetch the search query and the search index.
+            query = item.pop('search_query')
+            search_index = item.pop('search_index')
             # Check if ASIN already exists.
             if Product.already_exists(sku=adapter['sku']):
                 # Update the existing product.
@@ -59,7 +110,24 @@ class DarazPipeline:
                 product.save()
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.DARAZ
-                item.save()
+                product = item.save()
+
+                # Check if SearchQuery already exists.
+                search_query, created = SearchQuery.objects.get_or_create(
+                    query=query)
+                ic(search_query)
+                # Check if ProductSearchQuery already exists.
+                if ProductSearchQuery.objects.filter(
+                        product=product, search_query=search_query).exists():
+                    product_search_query: ProductSearchQuery = ProductSearchQuery.objects.get(
+                        product=product, search_query=search_query)
+                    # Update search_index.
+                    product_search_query.search_index = search_index
+                    product_search_query.save()
+                else:
+                    ProductSearchQuery.objects.create(product=product,
+                                                      search_query=search_query,
+                                                      search_index=search_index)
         return item
 
 
@@ -68,6 +136,9 @@ class SastodealPipeline:
     def process_item(self, item, spider):
         adapter = ItemAdapter(item)
         if isinstance(item, SastoDealProductScraperItem):
+            # Fetch the search query and the search index.
+            query = item.pop('search_query')
+            search_index = item.pop('search_index')
             # Check if ASIN already exists.
             if Product.already_exists(sku=adapter['sku']):
                 # Update the existing product.
@@ -77,5 +148,22 @@ class SastodealPipeline:
                 product.save()
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.SASTODEAL
-                item.save()
+                product = item.save()
+
+                # Check if SearchQuery already exists.
+                search_query, created = SearchQuery.objects.get_or_create(
+                    query=query)
+                ic(search_query)
+                # Check if ProductSearchQuery already exists.
+                if ProductSearchQuery.objects.filter(
+                        product=product, search_query=search_query).exists():
+                    product_search_query: ProductSearchQuery = ProductSearchQuery.objects.get(
+                        product=product, search_query=search_query)
+                    # Update search_index.
+                    product_search_query.search_index = search_index
+                    product_search_query.save()
+                else:
+                    ProductSearchQuery.objects.create(product=product,
+                                                      search_query=search_query,
+                                                      search_index=search_index)
         return item

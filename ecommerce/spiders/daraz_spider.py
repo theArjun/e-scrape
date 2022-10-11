@@ -72,8 +72,7 @@ class DarazSpider(scrapy.Spider):
             referrer_url = url
             yield request
 
-    @staticmethod
-    def parse_product(response: HtmlResponse, **kwargs):
+    def parse_product(self, response: HtmlResponse, **kwargs):
 
         loader: ItemLoader = ItemLoader(item=DarazProductScraperItem(),
                                         response=response)
@@ -93,6 +92,7 @@ class DarazSpider(scrapy.Spider):
         )
         # Convert the line to a dictionary.
         data = json.loads(line)
+
         try:
             fields = data.get('data').get('root').get('fields')
             product = fields.get('product')
@@ -125,6 +125,9 @@ class DarazSpider(scrapy.Spider):
             loader.add_value('sku', product_sku)
             loader.add_value('vendor', vendor)
             loader.add_value('data', data)
+
+            loader.add_value('search_index', response.meta.get('index'))
+            loader.add_value('search_query', self.query)
             yield loader.load_item()
         except AttributeError:
             warnings.warn(f'No data found for {response.url}')

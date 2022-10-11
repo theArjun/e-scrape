@@ -13,6 +13,7 @@ from core.utils.exceptions import QueryNotProvided
 from ecommerce.items import AmazonProductScraperItem
 from ecommerce.products import get_url_param
 
+
 UA = UserAgent()
 
 
@@ -83,4 +84,6 @@ class AmazonSpider(scrapy.Spider):
         loader.add_css('image_link', 'div#imgTagWrapperId img::attr(src)')
         loader.add_css('asin', 'input#ASIN::attr(value)')
         loader.add_css('vendor', 'a#bylineInfo::text')
+        loader.add_value('search_index', response.meta.get('index'))
+        loader.add_value('search_query', self.query)
         yield loader.load_item()

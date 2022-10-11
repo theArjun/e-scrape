@@ -37,11 +37,11 @@ class Product(ScrapeMixin, TimeStampedModel):
         AMAZON = 'AMAZON', _('Amazon')
 
     # General Fields
-    name = models.CharField(max_length=255, verbose_name=_('Name'))
+    name = models.TextField(verbose_name=_('Name'))
     price = models.CharField(max_length=255, verbose_name=_('Price'))
-    link = models.CharField(max_length=500, verbose_name=_('Link'))
+    link = models.TextField(verbose_name=_('Link'))
     image_link = models.CharField(_('Image Link'), null=True, blank=True, max_length=500)
-    vendor = models.CharField(max_length=255, verbose_name=_('Vendor'))
+    vendor = models.TextField(verbose_name=_('Vendor'))
     description = models.TextField(verbose_name=_('Description'), null=True, blank=True)
     ecommerce_site = models.CharField(max_length=10,
                                       choices=EcommerceSite.choices,
@@ -70,12 +70,6 @@ class Product(ScrapeMixin, TimeStampedModel):
     # Misc
     accessed_at = models.DateTimeField(auto_now_add=True,
                                        verbose_name=_('Timestamp'))
-    search_queries = models.ManyToManyField(
-        SearchQuery,
-        through='ProductSearchQuery',
-        verbose_name=_('Search Queries'),
-    )
-
     data = models.TextField(verbose_name=_('Data'), null=True, blank=True)
     objects = ProductManager()
     tracker = FieldTracker(fields=[
@@ -143,9 +137,13 @@ class Product(ScrapeMixin, TimeStampedModel):
 
 
 class ProductSearchQuery(models.Model):
-    product = models.ForeignKey('scrape.Product', on_delete=models.CASCADE)
+    product = models.ForeignKey('scrape.Product',
+                                on_delete=models.CASCADE,
+                                related_name='product_search_queries')
     search_query = models.ForeignKey('scrape.SearchQuery',
-                                     on_delete=models.CASCADE)
+                                     on_delete=models.CASCADE,
+                                     related_name='product_search_queries')
+    search_index = models.IntegerField(verbose_name=_('Search Index'))
     timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:

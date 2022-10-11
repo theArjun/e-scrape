@@ -12,6 +12,7 @@ from core.utils.data import (
 from core.utils.exceptions import QueryNotProvided
 from ecommerce.items import BizbazarProductScraperItem
 from ecommerce.products import get_url_param
+from scrapy_splash import SplashRequest
 
 UA = UserAgent()
 
@@ -32,11 +33,11 @@ class BizbazarSpider(scrapy.Spider):
 
         base_url = ECOMMERCE_SITES[Site.BIZBAZAR.value]
         url = base_url.format(get_url_param(self.query))
-        yield scrapy.Request(url=url,
-                             callback=self.parse,
-                             headers={
-                                 'User-Agent': UA.random,
-                             })
+        yield SplashRequest(url=url,
+                            callback=self.parse,
+                            headers={
+                                'User-Agent': UA.random,
+                            })
 
     def parse(self, response: HtmlResponse, **kwargs):
 
@@ -52,15 +53,15 @@ class BizbazarSpider(scrapy.Spider):
                 break
             product_url = product.css('div.ut2-gl__image > a').attrib.get(
                 'href')
-            request = response.follow(product_url,
-                                      callback=self.parse_product,
-                                      meta={
-                                          'index': index,
-                                      },
-                                      headers={
-                                          'Referer': referrer_url,
-                                          'User-Agent': UA.random,
-                                      })
+            request = SplashRequest(product_url,
+                                    callback=self.parse_product,
+                                    meta={
+                                        'index': index,
+                                    },
+                                    headers={
+                                        'Referer': referrer_url,
+                                        'User-Agent': UA.random,
+                                    })
             referrer_url = product_url
             yield request
 
@@ -86,4 +87,5 @@ class BizbazarSpider(scrapy.Spider):
         loader.add_value('search_query', self.query)
         if search_index := response.meta.get('index'):
             loader.add_value('search_index', search_index)
+        loader.add_value('search_query', self.query)
         yield loader.load_item()

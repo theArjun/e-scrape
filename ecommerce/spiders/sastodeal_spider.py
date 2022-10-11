@@ -2,17 +2,18 @@ import scrapy
 from scrapy.http import HtmlResponse
 from scrapy.loader import ItemLoader
 
+from decouple import config
 from fake_useragent import UserAgent
 from icecream import ic
 
-from core.utils.exceptions import QueryNotProvided
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
+from core.utils.exceptions import QueryNotProvided
 from ecommerce.items import SastoDealProductScraperItem
 from ecommerce.products import get_url_param
-from decouple import config
+
 
 UA = UserAgent()
 
@@ -32,18 +33,15 @@ class SastodealSpider(scrapy.Spider):
     def start_requests(self):
 
         base_url = ECOMMERCE_SITES[Site.SASTODEAL.value]
-        name = self.query
-        url = base_url.format(get_url_param(name))
+        url = base_url.format(get_url_param(self.query))
         yield scrapy.Request(url=url,
                              callback=self.parse,
-                             meta={'search_query': name},
                              headers={
                                  'User-Agent': UA.random,
                              })
 
     def parse(self, response: HtmlResponse, **kwargs):
 
-        search_query = response.meta['search_query']
         referrer_url = None
 
         # Check if the page is paginated list or the product page.
@@ -56,8 +54,8 @@ class SastodealSpider(scrapy.Spider):
         message_notice: str = response.css('div.message::text').get()
         prompt_message = 'Your search returned no results.'
         if prompt_message in message_notice:
-            ic('No results found.')
             products_count = 0
+            ic('No results found.')
             return
         product_list = response.css('ol.products')
         product_css = 'li.item > div.product-item-info'
@@ -74,7 +72,7 @@ class SastodealSpider(scrapy.Spider):
                 url=product_url,
                 callback=self.parse_product,
                 meta={
-                    'search_query': search_query,
+                    'search_index': index,
                     'product_image_link': product_image_link,
                 },
                 headers={
@@ -84,10 +82,8 @@ class SastodealSpider(scrapy.Spider):
             referrer_url = product_url
             yield request
 
-    @staticmethod
-    def parse_product(response: HtmlResponse, **kwargs):
+    def parse_product(self, response: HtmlResponse, **kwargs):
 
-        search_query = response.meta['search_query']
         product_image_link = response.meta.get('product_image_link')
 
         # Check if the page is paginated list or the product page.
@@ -114,4 +110,6 @@ class SastodealSpider(scrapy.Spider):
         loader.add_css('rating', '#product-overall-rating-summary::text')
         loader.add_xpath('rating_count',
                          '//span[@itemprop="reviewCount"]/text()')
+        loader.add_value('search_query', self.query)
+        loader.add_value('search_index', response.meta['search_index'])
         yield loader.load_item()

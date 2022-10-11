@@ -11,14 +11,28 @@ from .models import (
     SearchQuery,
 )
 from .views import ChartView
+from django.urls import reverse_lazy
 
 
 @admin.register(SearchQuery)
 class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
-    list_display = ('created', 'query')
-    list_filter = ('created', 'modified')
+    list_display = (
+        'created',
+        'query',
+        '_products',
+    )
+    list_filter = (
+        'created',
+        'modified',
+    )
 
     change_list_template = 'scrape/searchquery/change_list.html'
+
+    @admin.display(description='Products', ordering='query')
+    def _products(self, obj):
+        count = obj.product_search_queries.count()
+        html = f'<a href="{reverse_lazy("admin:scrape_productsearchquery_changelist")}?search_query__id__exact={obj.id}">{count}</a>'
+        return mark_safe(html)
 
 
 class ProductSearchQueryInline(admin.TabularInline):
@@ -28,8 +42,59 @@ class ProductSearchQueryInline(admin.TabularInline):
     readonly_fields = ('timestamp', )
     show_change_link = True
 
-    # def has_add_permission(self, request, obj=None):
-    #     return False
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(ProductSearchQuery)
+class ProductSearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
+    list_display = (
+        'product',
+        'search_query',
+        'search_index',
+        '_ecommerce_site',
+        'timestamp',
+    )
+    list_filter = (
+        'product',
+        'search_query',
+        'timestamp',
+    )
+    search_fields = (
+        'product__name',
+        'search_query__query',
+    )
+    readonly_fields = ('timestamp', )
+    show_change_link = True
+    ordering = ('search_index', )
+    date_hierarchy = 'timestamp'
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.order_by('-timestamp')
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description='Site', ordering='search_query')
+    def _ecommerce_site(self, obj):
+        css_mappings = {
+            'DEFAULT': 'success',
+            'DARAZ': 'warning',
+            'BIZBAZAR': 'danger',
+            'AMAZON': 'primary',
+            'SASTODEAL': 'info',
+        }
+
+        css = css_mappings.get(obj.product.ecommerce_site, 'DEFAULT')
+        return mark_safe(
+            f'<span class="badge bg-{css}">{obj.product.ecommerce_site}</span>')
 
 
 class PriceHistoryInline(admin.TabularInline):
@@ -39,8 +104,8 @@ class PriceHistoryInline(admin.TabularInline):
     readonly_fields = ('price', 'timestamp')
     show_change_link = True
 
-    # def has_add_permission(self, request, obj=None):
-    #     return False
+    def has_add_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Product)
@@ -61,7 +126,6 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         'ecommerce_site',
         'status',
     )
-    raw_id_fields = ('search_queries', )
     search_fields = ('name', )
     inlines = [
         PriceHistoryInline,
