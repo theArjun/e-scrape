@@ -5,13 +5,13 @@ from scrapy.loader import ItemLoader
 from decouple import config
 from fake_useragent import UserAgent
 
+from core.exceptions import QueryNotProvided
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
 )
 from ecommerce.items import BizbazarProductScraperItem
 from ecommerce.products import get_url_param
-
 
 UA = UserAgent()
 
@@ -22,6 +22,8 @@ class BizbazarSpider(scrapy.Spider):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.query = query if (query := kwargs.get('query')) else None
+        if not self.query:
+            raise QueryNotProvided('Please enter a search term')
         default_product_limit = config('PRODUCT_LIMIT', cast=int)
         self.product_limit = limit if (
             limit := kwargs.get('limit')) else default_product_limit
@@ -29,19 +31,14 @@ class BizbazarSpider(scrapy.Spider):
     def start_requests(self):
 
         base_url = ECOMMERCE_SITES[Site.BIZBAZAR.value]
-
-        name = self.query
-        url = base_url.format(get_url_param(name))
+        url = base_url.format(get_url_param(self.query))
         yield scrapy.Request(url=url,
                              callback=self.parse,
-                             meta={'search_query': name},
                              headers={
                                  'User-Agent': UA.random,
                              })
 
     def parse(self, response: HtmlResponse, **kwargs):
-
-        search_query = response.meta['search_query']
 
         referrer_url = None
 
@@ -58,10 +55,7 @@ class BizbazarSpider(scrapy.Spider):
             product_url = name_el.css('a').attrib['href']
             request = response.follow(product_url,
                                       callback=self.parse_product,
-                                      meta={
-                                          'search_query': search_query,
-                                          'product_url': product_url
-                                      },
+                                      meta={'index': index},
                                       headers={
                                           'Referer': referrer_url,
                                           'User-Agent': UA.random,
@@ -72,7 +66,6 @@ class BizbazarSpider(scrapy.Spider):
     @staticmethod
     def parse_product(response: HtmlResponse, **kwargs):
 
-        product_url = response.meta['product_url']
         loader: ItemLoader = ItemLoader(item=BizbazarProductScraperItem(),
                                         response=response)
         loader.add_css('name', 'h1.ut2-pb__title > bdi')
@@ -83,7 +76,7 @@ class BizbazarSpider(scrapy.Spider):
         )
         loader.add_css('rating', 'div.ty-product-review-reviews-stars')
         loader.add_css('rating_count', 'div#product_rating')
-        loader.add_value('link', product_url)
+        loader.add_css('link', response.url)
         loader.add_css('meta_description',
                        'meta[name="description"]::attr(content)')
         loader.add_css('meta_keywords', 'meta[name="keywords"]::attr(content)')
@@ -91,5 +84,3 @@ class BizbazarSpider(scrapy.Spider):
         loader.add_css('code', 'div.ut2-pb__sku')
         loader.add_css('vendor', 'div.ut2-vendor-block__name > a::text')
         yield loader.load_item()
-
-

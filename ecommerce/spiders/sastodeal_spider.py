@@ -5,6 +5,7 @@ from scrapy.loader import ItemLoader
 from fake_useragent import UserAgent
 from icecream import ic
 
+from core.exceptions import QueryNotProvided
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
@@ -22,6 +23,8 @@ class SastodealSpider(scrapy.Spider):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.query = query if (query := kwargs.get('query')) else None
+        if not self.query:
+            raise QueryNotProvided('Please enter a search term')
         default_product_limit = config('PRODUCT_LIMIT', cast=int)
         self.product_limit = limit if (
             limit := kwargs.get('limit')) else default_product_limit

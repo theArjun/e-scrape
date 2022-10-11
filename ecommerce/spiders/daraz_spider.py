@@ -8,6 +8,7 @@ from scrapy.utils.python import to_unicode
 from fake_useragent import UserAgent
 from scrapy_splash import SplashRequest
 
+from core.exceptions import QueryNotProvided
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
@@ -25,6 +26,8 @@ class DarazSpider(scrapy.Spider):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.query = query if (query := kwargs.get('query')) else None
+        if not self.query:
+            raise QueryNotProvided('Please enter a search term')
         default_product_limit = config('PRODUCT_LIMIT', cast=int)
         self.product_limit = limit if (
             limit := kwargs.get('limit')) else default_product_limit

@@ -5,6 +5,7 @@ from scrapy.loader import ItemLoader
 from decouple import config
 from fake_useragent import UserAgent
 
+from core.exceptions import QueryNotProvided
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
@@ -22,6 +23,8 @@ class AmazonSpider(scrapy.Spider):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.query = query if (query := kwargs.get('query')) else None
+        if not self.query:
+            raise QueryNotProvided('Please enter a search term')
         default_product_limit = config('PRODUCT_LIMIT', cast=int)
         self.product_limit = limit if (
             limit := kwargs.get('limit')) else default_product_limit
@@ -30,20 +33,15 @@ class AmazonSpider(scrapy.Spider):
 
         base_url = ECOMMERCE_SITES[Site.AMAZON.value]
 
-        name = self.query
-        url = base_url.format(get_url_param(name))
+        url = base_url.format(get_url_param(self.query))
         yield scrapy.Request(url=url,
                              callback=self.parse,
-                             meta={'search_query': name},
                              headers={
                                  'User-Agent': UA.random,
                              })
 
     def parse(self, response: HtmlResponse, **kwargs):
 
-        # Get the paginated results.
-        # For now, don't crawl more than 4 products.
-        search_query = response.meta['search_query']
         referrer_url = None
 
         # Iterate over the paginated results.
@@ -58,7 +56,6 @@ class AmazonSpider(scrapy.Spider):
                                           callback=self.parse_product,
                                           meta={
                                               'index': index,
-                                              'search_query': search_query
                                           },
                                           headers={
                                               'Referer': referrer_url,
@@ -73,7 +70,6 @@ class AmazonSpider(scrapy.Spider):
         and then we're adding the data we want to scrape to the loader
 
         """
-        search_query = response.meta['search_query']
         loader: ItemLoader = ItemLoader(item=AmazonProductScraperItem(),
                                         response=response)
         loader.add_css('name', 'span#productTitle::text')
@@ -89,3 +85,4 @@ class AmazonSpider(scrapy.Spider):
         loader.add_css('asin', 'input#ASIN::attr(value)')
         loader.add_css('vendor', 'a#bylineInfo::text')
         yield loader.load_item()
+
