@@ -46,17 +46,18 @@ class BizbazarSpider(scrapy.Spider):
         # Iterate over the paginated results.
         product_list = response.css('div#products_search_pagination_contents')
         for index, product in enumerate(
-                product_list.css('div.ty-column4 > div.ut2-gl__item')):
+                product_list.css('div.ty-column3 > div.ut2-gl__item')):
 
             # Don't scrape more than limit specified by the user.
             if index == self.product_limit:
                 break
-
-            name_el = product.css('div.ut2-gl__name')
-            product_url = name_el.css('a').attrib['href']
+            product_url = product.css('div.ut2-gl__image > a').attrib.get(
+                'href')
             request = response.follow(product_url,
                                       callback=self.parse_product,
-                                      meta={'index': index},
+                                      meta={
+                                          'index': index,
+                                      },
                                       headers={
                                           'Referer': referrer_url,
                                           'User-Agent': UA.random,
@@ -77,7 +78,7 @@ class BizbazarSpider(scrapy.Spider):
         )
         loader.add_css('rating', 'div.ty-product-review-reviews-stars')
         loader.add_css('rating_count', 'div#product_rating')
-        loader.add_css('link', response.url)
+        loader.add_value('link', response.url)
         loader.add_css('meta_description',
                        'meta[name="description"]::attr(content)')
         loader.add_css('meta_keywords', 'meta[name="keywords"]::attr(content)')
