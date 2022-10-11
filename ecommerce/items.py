@@ -45,6 +45,11 @@ class ProductScraperItem(DjangoItem):
                                                      replace_escape_chars,
                                                      strip_html5_whitespace),
                           output_processor=TakeFirst())
+    search_query = scrapy.Field(output_processor=TakeFirst())
+    search_index = scrapy.Field(output_processor=TakeFirst())
+
+
+output_processor = TakeFirst()
 
 
 class AmazonProductScraperItem(ProductScraperItem):
@@ -62,7 +67,8 @@ class DarazProductScraperItem(ProductScraperItem):
 class BizbazarProductScraperItem(ProductScraperItem):
     code = scrapy.Field(input_processor=MapCompose(remove_tags,
                                                    replace_escape_chars,
-                                                   replace_code_text),
+                                                   replace_code_text,
+                                                   strip_html5_whitespace),
                         output_processor=TakeFirst())
 
 

@@ -13,7 +13,6 @@ from core.utils.exceptions import QueryNotProvided
 from ecommerce.items import BizbazarProductScraperItem
 from ecommerce.products import get_url_param
 
-
 UA = UserAgent()
 
 
@@ -65,8 +64,7 @@ class BizbazarSpider(scrapy.Spider):
             referrer_url = product_url
             yield request
 
-    @staticmethod
-    def parse_product(response: HtmlResponse, **kwargs):
+    def parse_product(self, response: HtmlResponse, **kwargs):
 
         loader: ItemLoader = ItemLoader(item=BizbazarProductScraperItem(),
                                         response=response)
@@ -85,4 +83,7 @@ class BizbazarSpider(scrapy.Spider):
         loader.add_css('meta_title', 'meta[name="title"]::attr(content)')
         loader.add_css('code', 'div.ut2-pb__sku')
         loader.add_css('vendor', 'div.ut2-vendor-block__name > a::text')
+        loader.add_value('search_query', self.query)
+        if search_index := response.meta.get('index'):
+            loader.add_value('search_index', search_index)
         yield loader.load_item()
