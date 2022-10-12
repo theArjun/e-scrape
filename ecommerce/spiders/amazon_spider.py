@@ -10,8 +10,8 @@ from core.utils.data import (
     Site,
 )
 from core.utils.exceptions import QueryNotProvided
+from core.utils.urls import get_url_param
 from ecommerce.items import AmazonProductScraperItem
-from ecommerce.products import get_url_param
 
 
 UA = UserAgent()

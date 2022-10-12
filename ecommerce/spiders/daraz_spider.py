@@ -1,6 +1,6 @@
 import json
-import warnings
 import logging
+import warnings
 
 import scrapy
 from scrapy.http import HtmlResponse
@@ -16,8 +16,9 @@ from core.utils.data import (
     Site,
 )
 from core.utils.exceptions import QueryNotProvided
+from core.utils.urls import get_url_param
 from ecommerce.items import DarazProductScraperItem
-from ecommerce.products import get_url_param
+
 
 UA = UserAgent()
 logger = logging.getLogger(__name__)
