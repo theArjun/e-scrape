@@ -227,7 +227,26 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         ),
     )
 
-    readonly_fields = ('accessed_at', )
+    readonly_fields = (
+        'name',
+        'price',
+        'link',
+        'image_link',
+        'vendor',
+        'ecommerce_site',
+        'description',
+        'sku',
+        'asin',
+        'code',
+        'status',
+        'rating',
+        'rating_count',
+        'review_count',
+        'meta_name',
+        'meta_description',
+        'meta_keywords',
+        'accessed_at',
+    )
 
     @admin.display(description='Site', ordering='ecommerce_site')
     def _ecommerce_site(self, obj):
