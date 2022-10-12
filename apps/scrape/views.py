@@ -18,7 +18,7 @@ from .models import (
     ProductSearchQuery,
     SearchQuery,
 )
-from .views_logics import search_product
+from .logics import search_product
 
 logger = logging.getLogger(__name__)
 
