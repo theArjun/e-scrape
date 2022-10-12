@@ -60,6 +60,17 @@
         </div>
     </div>
 
+
+    <div class="container mb-5 ">
+        <div class="text-center">
+        <p class="text-muted m-0">Recent Searches</p>
+            {% for recent_search in recent_searches %}
+                <span class="badge badge-pill bg-info me-2">{{ recent_search }}</span>
+            {% endfor %}
+        </div>
+    </div>
+
+
     {% include 'scrape/platform_products.html' %}
 
     <script>
