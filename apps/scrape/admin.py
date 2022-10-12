@@ -73,7 +73,10 @@ class ProductSearchQueryInline(admin.TabularInline):
     model = ProductSearchQuery
     extra = 0
     fields = ('search_query', 'timestamp')
-    readonly_fields = ('timestamp', )
+    readonly_fields = (
+        'search_query',
+        'timestamp',
+    )
     show_change_link = True
 
     def has_add_permission(self, request, obj=None):
@@ -136,6 +139,7 @@ class PriceHistoryInline(admin.TabularInline):
     extra = 0
     fields = ('price', 'timestamp')
     readonly_fields = ('price', 'timestamp')
+
     show_change_link = True
 
     def has_add_permission(self, request, obj=None):

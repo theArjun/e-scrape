@@ -7,7 +7,7 @@ app_name = 'scrape'
 
 urlpatterns = [
     path('chart/data/<int:product_id>/',
-         views.ChartDataView.as_view(),
+         views.ChartDataAPIView.as_view(),
          name='chart_data'),
     path('', views.ProductSearchView.as_view(), name='product_search'),
 ]

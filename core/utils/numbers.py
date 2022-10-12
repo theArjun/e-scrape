@@ -1,5 +1,7 @@
 from typing import Union
 
+from icecream import ic
+
 
 def sanitize_price(price: str) -> Union[float, str]:
     """
@@ -8,15 +10,23 @@ def sanitize_price(price: str) -> Union[float, str]:
     :param price: The price string
     :return: The digits in the price.
     """
-    sanitized_price = ''.join(
-        char for char in price if char.isdigit() or char == '.')
-    try:
-        return float(sanitized_price)
-    except ValueError:
-        return sanitized_price
+    prefixes = [
+        'Rs.',
+        'रु',
+    ]
+    for prefix in prefixes:
+        if prefix in price:
+            price = price.replace(prefix, '').strip()
+    if '.' in price:
+        rupee, paisa = price.split('.')
+        paisa = get_digits(paisa)
+    else:
+        rupee, paisa = price, '00'
+    rupee = get_digits(rupee)
+    return float(f'{rupee}.{paisa}')
 
 
-def get_digits(string):
+def get_digits(string: str) -> int:
     """
     It takes a string, removes all non-digit characters, and returns the resulting integer
 
@@ -30,5 +40,5 @@ def get_digits(string):
         return 0
 
 
-def replace_code_text(str):
-    return str.replace('CODE: ', '')
+def replace_code_text(string: str) -> str:
+    return string.replace('CODE: ', '')

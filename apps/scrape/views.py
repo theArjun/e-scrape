@@ -4,7 +4,7 @@ from django.shortcuts import render
 from django.views import View
 
 from icecream import ic
-
+import logging
 from .forms import ProductQueryForm
 from .models import (
     PriceHistory,
@@ -12,18 +12,19 @@ from .models import (
 )
 from .views_logics import search_product
 
+logger = logging.getLogger(__name__)
 
-class ChartDataView(View):
+
+class ChartDataAPIView(View):
 
     @staticmethod
     def get(request, product_id=None):
         try:
             product = Product.objects.get(id=product_id)
             price_history = PriceHistory.objects.filter(
-                product=product).annotate(day=TruncDay('timestamp')).distinct(
-                    'day').order_by('day').values_list('day',
-                                                       'price',
-                                                       named=True)
+                product=product).annotate(
+                    day=TruncDay('timestamp')).order_by('day').values_list(
+                        'day', 'price', named=True)
             last_30_days = price_history[:30]
             # Shorten the date to just the day.
             data = {
@@ -69,6 +70,7 @@ class ProductSearchView(View):
             return render(request, self.template, context)
         query = form.cleaned_data.get('query')
         site = form.cleaned_data.get('site')
+        logger.info(f'Query: {query}, Site: {site}')
         if site == 'all':
             # Add error message.
             form.errors['site'] = ['Selecting all sites is not supported.']

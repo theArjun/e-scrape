@@ -1,4 +1,3 @@
-from icecream import ic
 from itemadapter import ItemAdapter
 
 from ecommerce.items import (
@@ -16,7 +15,8 @@ from scrape.models import (
 
 class AmazonPipeline:
 
-    def process_item(self, item: AmazonProductScraperItem, spider):
+    @staticmethod
+    def process_item(item: AmazonProductScraperItem, spider):
         adapter: ItemAdapter = ItemAdapter(item)
         if isinstance(item, AmazonProductScraperItem):
             # Fetch the search query and the search index.
@@ -39,7 +39,7 @@ class AmazonPipeline:
             # Check if SearchQuery already exists.
             search_query, created = SearchQuery.objects.get_or_create(
                 query=query)
-            ic(search_query)
+
             # Check if ProductSearchQuery already exists.
             if ProductSearchQuery.objects.filter(
                     product=product, search_query=search_query).exists():
@@ -57,7 +57,8 @@ class AmazonPipeline:
 
 class BizbazarPipeline:
 
-    def process_item(self, item, spider):
+    @staticmethod
+    def process_item(item, spider):
         adapter = ItemAdapter(item)
         if isinstance(item, BizbazarProductScraperItem):
             # Fetch the search query and the search index.
@@ -77,7 +78,7 @@ class BizbazarPipeline:
                 # Check if SearchQuery already exists.
                 search_query, created = SearchQuery.objects.get_or_create(
                     query=query)
-                ic(search_query)
+
                 # Check if ProductSearchQuery already exists.
                 if ProductSearchQuery.objects.filter(
                         product=product, search_query=search_query).exists():
@@ -95,7 +96,8 @@ class BizbazarPipeline:
 
 class DarazPipeline:
 
-    def process_item(self, item, spider):
+    @staticmethod
+    def process_item(item, spider):
         adapter = ItemAdapter(item)
         if isinstance(item, DarazProductScraperItem):
             # Fetch the search query and the search index.
@@ -115,7 +117,7 @@ class DarazPipeline:
                 # Check if SearchQuery already exists.
                 search_query, created = SearchQuery.objects.get_or_create(
                     query=query)
-                ic(search_query)
+
                 # Check if ProductSearchQuery already exists.
                 if ProductSearchQuery.objects.filter(
                         product=product, search_query=search_query).exists():
@@ -133,7 +135,8 @@ class DarazPipeline:
 
 class SastodealPipeline:
 
-    def process_item(self, item, spider):
+    @staticmethod
+    def process_item(item, spider):
         adapter = ItemAdapter(item)
         if isinstance(item, SastoDealProductScraperItem):
             # Fetch the search query and the search index.
@@ -153,7 +156,7 @@ class SastodealPipeline:
                 # Check if SearchQuery already exists.
                 search_query, created = SearchQuery.objects.get_or_create(
                     query=query)
-                ic(search_query)
+
                 # Check if ProductSearchQuery already exists.
                 if ProductSearchQuery.objects.filter(
                         product=product, search_query=search_query).exists():

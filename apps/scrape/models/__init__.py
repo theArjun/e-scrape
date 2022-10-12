@@ -1,8 +1,7 @@
 from django.apps import apps
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-
-from model_utils import FieldTracker
+from icecream import ic
 from model_utils.models import TimeStampedModel
 
 from ..exceptions import ProductException
@@ -38,7 +37,7 @@ class Product(ScrapeMixin, TimeStampedModel):
 
     # General Fields
     name = models.TextField(verbose_name=_('Name'))
-    price = models.CharField(max_length=255, verbose_name=_('Price'))
+    price = models.FloatField(max_length=255, verbose_name=_('Price'))
     link = models.TextField(verbose_name=_('Link'))
     image_link = models.CharField(_('Image Link'), null=True, blank=True, max_length=500)
     vendor = models.TextField(verbose_name=_('Vendor'))
@@ -72,9 +71,6 @@ class Product(ScrapeMixin, TimeStampedModel):
                                        verbose_name=_('Timestamp'))
     data = models.TextField(verbose_name=_('Data'), null=True, blank=True)
     objects = ProductManager()
-    tracker = FieldTracker(fields=[
-        'price',
-    ])
 
     class Meta:
         verbose_name = _('Product')
@@ -88,17 +84,13 @@ class Product(ScrapeMixin, TimeStampedModel):
         self.clean()
         first_save = self.pk is None
         super().save(*args, **kwargs)
-        self._update_price_history(first_save)
+        self.update_price_history(first_save=first_save)
 
     def clean(self):
         super().clean()
         # Any of the SKU, ASIN or Code is required.
         if not any([self.sku, self.asin, self.code]):
             raise ProductException('SKU, ASIN or Code is required.')
-
-    @property
-    def is_price_changed(self):
-        return self.tracker.has_changed('price')
 
     def get_unique_id(self):
         if self.asin:
@@ -126,8 +118,8 @@ class Product(ScrapeMixin, TimeStampedModel):
         else:
             raise ProductException('Unknown Ecommerce Site.')
 
-    def _update_price_history(self, first_save=False):
-        if self.is_price_changed or first_save:
+    def update_price_history(self, first_save=False, price_changed=False):
+        if first_save or price_changed:
             PriceHistoryModel = apps.get_model(app_label='scrape',
                                                model_name='PriceHistory')
             PriceHistoryModel.objects.create(
