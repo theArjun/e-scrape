@@ -77,9 +77,20 @@ class ProductSearchView(View):
             'recent_searches': self.get_recent_searches(),
         }
 
-        # Get last scraped search query.
-        last_search: SearchQuery = SearchQuery.objects.all().order_by(
-            '-last_scraped_at').first()
+        # Fetch the query from the url.
+        query = request.GET.get('query')
+        if query:
+            last_search: SearchQuery = SearchQuery.objects.filter(
+                query=query).first()
+            if not last_search:
+                # Get last scraped search query.
+                last_search: SearchQuery = SearchQuery.objects.all().order_by(
+                    '-last_scraped_at').first()
+        else:
+            # Get last scraped search query.
+            last_search: SearchQuery = SearchQuery.objects.all().order_by(
+                '-last_scraped_at').first()
+
         empty_queryset = Product.objects.none()
         daraz_products = empty_queryset
         amazon_products = empty_queryset
