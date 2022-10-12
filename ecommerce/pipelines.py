@@ -36,6 +36,8 @@ def link_to_search_query(product, query, search_index):
         ProductSearchQuery.objects.create(product=product,
                                           search_query=search_query,
                                           search_index=search_index)
+    search_query.is_searched = True
+    search_query.save()
 
 
 def update_search_query_last_scraped_at(query):

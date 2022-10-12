@@ -13,6 +13,7 @@ from django.utils import timezone
 class SearchQuery(TimeStampedModel):
     query = models.CharField(max_length=255, unique=True)
     last_scraped_at = models.DateTimeField()
+    is_searched = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = _('Query')

@@ -21,12 +21,10 @@ class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     list_display = (
         'query',
         '_product_composition',
+        'is_searched',
         'last_scraped_at',
     )
-    list_filter = (
-        'created',
-        'modified',
-    )
+    list_filter = ('last_scraped_at', 'is_searched')
     ordering = ('-last_scraped_at', )
 
     @admin.display(description='Product Composition', ordering='query')

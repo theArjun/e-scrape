@@ -63,11 +63,12 @@ class ChartView(View):
 
 class ProductSearchView(View):
     form = ProductQueryForm
-    template = 'scrape/product_search.html'
+    template = 'scrape/search.html'
 
     @staticmethod
     def get_recent_searches():
-        return SearchQuery.objects.all().order_by('-last_scraped_at')[:5]
+        return SearchQuery.objects.filter(
+            is_searched=True).order_by('-last_scraped_at')[:5]
 
     def get(self, request, *args, **kwargs):
         # sourcery skip: use-named-expression
