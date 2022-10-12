@@ -48,8 +48,9 @@ class ProductScraperItem(DjangoItem):
     search_query = scrapy.Field(output_processor=TakeFirst())
     search_index = scrapy.Field(output_processor=TakeFirst())
 
-
-output_processor = TakeFirst()
+    def __repr__(self):
+        name = self.get('name', '')
+        return f'<ProductScraperItem: {name}>'
 
 
 class AmazonProductScraperItem(ProductScraperItem):

@@ -86,21 +86,17 @@ class DarazSpider(scrapy.Spider):
 
         # Get all the script tags.
         scripts = response.xpath('//script').extract()
-        logger.info('Found %s scripts tags in Daraz', len(scripts))
         # Get the script tag that contains the product data.
         script = next((script for script in scripts if 'app.run' in script),
                       None)
-        logger.info('Found script tag with product data in Daraz')
         # Get the line number inside script.
         line = next((line for line in script.splitlines() if 'app.run' in line),
                     None)
-        logger.info('Found line with product data in Daraz')
         # Remove the 'app.run(' and ');' from the line.
         line = line.replace('app.run(', '').replace(
             '}}});',
             '}}}',
         )
-        logger.info('Removed app.run and ); from line in Daraz')
         # Convert the line to a dictionary.
         data = json.loads(line)
 
