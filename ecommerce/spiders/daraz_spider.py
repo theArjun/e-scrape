@@ -110,20 +110,24 @@ class DarazSpider(scrapy.Spider):
             rating_data = product.get('rating')
             sku_infos = fields.get('skuInfos').get('0')
             data_layer = sku_infos.get('dataLayer')
+            price = sku_infos.get('price')
             product_option = fields.get('productOption')
             sku_base = product_option.get('skuBase')
             skus = sku_base.get('skus')
             product_sku = skus[0].get('innerSkuId')
 
             name = data_layer.get('pdt_name')
-            price = data_layer.get('pdt_price')
+            if 'salePrice' in price:
+                price = price.get('salePrice').get('value')
+            else:
+                price = price.get('originalPrice').get('value')
             image_link = data_layer.get('pdt_photo')
             rating = rating_data.get('score')
             rating_count = rating_data.get('total')
             vendor = data_layer.get('seller_name')
 
             loader.add_value('name', name)
-            loader.add_value('price', price)
+            loader.add_value('price', str(price))
             loader.add_value('image_link', image_link)
             loader.add_value('rating', str(rating))
             loader.add_value('rating_count', str(rating_count))
