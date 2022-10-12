@@ -19,14 +19,15 @@ from django.template.loader import get_template
 @admin.register(SearchQuery)
 class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     list_display = (
-        'created',
         'query',
         '_product_composition',
+        'last_scraped_at',
     )
     list_filter = (
         'created',
         'modified',
     )
+    ordering = ('-last_scraped_at', )
 
     @admin.display(description='Product Composition', ordering='query')
     def _product_composition(self, obj):

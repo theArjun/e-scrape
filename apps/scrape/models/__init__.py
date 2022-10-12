@@ -7,10 +7,12 @@ from model_utils.models import TimeStampedModel
 from ..exceptions import ProductException
 from ._mixins import ScrapeMixin
 from .managers import ProductManager
+from django.utils import timezone
 
 
 class SearchQuery(TimeStampedModel):
     query = models.CharField(max_length=255, unique=True)
+    last_scraped_at = models.DateTimeField()
 
     class Meta:
         verbose_name = _('Query')
@@ -18,6 +20,10 @@ class SearchQuery(TimeStampedModel):
 
     def __str__(self):
         return self.query
+
+    def update_last_scraped(self):
+        self.last_scraped_at = timezone.now()
+        self.save()
 
 
 class Product(ScrapeMixin, TimeStampedModel):

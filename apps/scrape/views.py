@@ -60,7 +60,7 @@ class ProductSearchView(View):
 
     @staticmethod
     def get_recent_searches():
-        return SearchQuery.objects.all().order_by('-created')[:5]
+        return SearchQuery.objects.all().order_by('-last_scraped_at')[:5]
 
     def get(self, request, *args, **kwargs):
         form = self.form()
