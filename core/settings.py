@@ -17,6 +17,7 @@ from decouple import config
 
 from core.config.baton import BATON  # noqa F403
 
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 PROJECT_DIR = BASE_DIR / 'core'
@@ -49,6 +50,7 @@ INSTALLED_APPS = [
 
     # Third party apps
     'django_extensions',  # https://django-extensions.readthedocs.io/en/latest/
+    'import_export',  # https://django-import-export.readthedocs.io/en/latest/
     'django_fsm',
 
     # Local apps

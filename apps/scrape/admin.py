@@ -14,10 +14,13 @@ from .models import (
 from .views import ChartView
 from django.urls import reverse_lazy
 from django.template.loader import get_template
+from .resources import SearchQueryResource
+from import_export.admin import ImportMixin
+from import_export.formats import base_formats
 
 
 @admin.register(SearchQuery)
-class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
+class SearchQueryAdmin(ImportMixin, EnhancedAdminMixin, admin.ModelAdmin):
     list_display = (
         'query',
         '_product_composition',
@@ -26,6 +29,7 @@ class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     )
     list_filter = ('last_scraped_at', 'is_searched')
     ordering = ('-last_scraped_at', )
+    resource_class = SearchQueryResource
 
     @admin.display(description='Product Composition', ordering='query')
     def _product_composition(self, obj):
@@ -66,6 +70,21 @@ class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         }
         template = get_template('components/platform_products.html')
         return mark_safe(template.render(context=context, ))
+
+    @staticmethod
+    def _used_formats():
+        formats = (
+            base_formats.CSV,
+            base_formats.XLS,
+            base_formats.XLSX,
+        )
+        return [f for f in formats if f().can_export()]
+
+    def get_export_formats(self):
+        return self._used_formats()
+
+    def get_import_formats(self):
+        return self._used_formats()
 
 
 class ProductSearchQueryInline(admin.TabularInline):
