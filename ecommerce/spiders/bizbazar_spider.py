@@ -1,9 +1,13 @@
+import logging
+
 import scrapy
 from scrapy.http.response.html import HtmlResponse
 from scrapy.loader import ItemLoader
 
 from decouple import config
 from fake_useragent import UserAgent
+from icecream import ic
+from scrapy_splash import SplashRequest
 
 from core.utils.data import (
     ECOMMERCE_SITES,
@@ -12,9 +16,11 @@ from core.utils.data import (
 from core.utils.exceptions import QueryNotProvided
 from ecommerce.items import BizbazarProductScraperItem
 from ecommerce.products import get_url_param
-from scrapy_splash import SplashRequest
+
 
 UA = UserAgent()
+
+logger = logging.getLogger(__name__)
 
 
 class BizbazarSpider(scrapy.Spider):
@@ -24,15 +30,21 @@ class BizbazarSpider(scrapy.Spider):
         super().__init__(*args, **kwargs)
         self.query = query if (query := kwargs.get('query')) else None
         if not self.query:
+            logger.error('Search query not provided in Bizbazar Spider')
             raise QueryNotProvided('Please enter a search term')
         default_product_limit = config('PRODUCT_LIMIT', cast=int)
         self.product_limit = limit if (
             limit := kwargs.get('limit')) else default_product_limit
+        if not limit:
+            logger.info(
+                'Product limit not provided in Bizbazar Spider, defaulting to %s',
+                default_product_limit)
 
     def start_requests(self):
 
         base_url = ECOMMERCE_SITES[Site.BIZBAZAR.value]
         url = base_url.format(get_url_param(self.query))
+        logger.info('Starting request to %s', url)
         yield SplashRequest(url=url,
                             callback=self.parse,
                             headers={
@@ -45,8 +57,11 @@ class BizbazarSpider(scrapy.Spider):
 
         # Iterate over the paginated results.
         product_list = response.css('div#products_search_pagination_contents')
+        if not product_list:
+            logger.info('No products found for query %s', self.query)
+            return
         for index, product in enumerate(
-                product_list.css('div.ty-column3 > div.ut2-gl__item')):
+                product_list.css('div.ty-column4 > div.ut2-gl__item')):
 
             # Don't scrape more than limit specified by the user.
             if index == self.product_limit:

@@ -1,5 +1,6 @@
 import json
 import warnings
+import logging
 
 import scrapy
 from scrapy.http import HtmlResponse
@@ -19,6 +20,7 @@ from ecommerce.items import DarazProductScraperItem
 from ecommerce.products import get_url_param
 
 UA = UserAgent()
+logger = logging.getLogger(__name__)
 
 
 class DarazSpider(scrapy.Spider):
@@ -28,16 +30,20 @@ class DarazSpider(scrapy.Spider):
         super().__init__(*args, **kwargs)
         self.query = query if (query := kwargs.get('query')) else None
         if not self.query:
+            logger.error('Search query not provided in Bizbazar Spider')
             raise QueryNotProvided('Please enter a search term')
         default_product_limit = config('PRODUCT_LIMIT', cast=int)
         self.product_limit = limit if (
             limit := kwargs.get('limit')) else default_product_limit
+        if not limit:
+            logger.info(
+                'Product limit not provided in Bizbazar Spider, defaulting to %s',
+                default_product_limit)
 
     def start_requests(self):
-
         base_url = ECOMMERCE_SITES[Site.DARAZ.value]
-        name = self.query
-        url = to_unicode(base_url.format(get_url_param(name)))
+        url = to_unicode(base_url.format(get_url_param(self.query)))
+        logger.info('Starting request to %s', url)
         yield SplashRequest(url=url,
                             callback=self.parse,
                             headers={
@@ -53,6 +59,7 @@ class DarazSpider(scrapy.Spider):
         value = 'general-products'
         products = response.xpath(f'//div[@{attribute}="{value}"]')
         product_urls = products.css('a::attr(href)').extract()
+        logger.info('Found %s products', len(product_urls))
         for index, url in enumerate(product_urls):
             url = f'https:{url}' if not url.startswith(
                 'https') and '//www' in url else url
@@ -79,17 +86,21 @@ class DarazSpider(scrapy.Spider):
 
         # Get all the script tags.
         scripts = response.xpath('//script').extract()
+        logger.info('Found %s scripts tags in Daraz', len(scripts))
         # Get the script tag that contains the product data.
         script = next((script for script in scripts if 'app.run' in script),
                       None)
+        logger.info('Found script tag with product data in Daraz')
         # Get the line number inside script.
         line = next((line for line in script.splitlines() if 'app.run' in line),
                     None)
+        logger.info('Found line with product data in Daraz')
         # Remove the 'app.run(' and ');' from the line.
         line = line.replace('app.run(', '').replace(
             '}}});',
             '}}}',
         )
+        logger.info('Removed app.run and ); from line in Daraz')
         # Convert the line to a dictionary.
         data = json.loads(line)
 
