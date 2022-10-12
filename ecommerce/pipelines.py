@@ -1,3 +1,7 @@
+import contextlib
+
+from django.utils import timezone
+
 from itemadapter import ItemAdapter
 
 from ecommerce.items import (
@@ -13,6 +17,34 @@ from scrape.models import (
 )
 
 
+def link_to_search_query(product, query, search_index):
+    # Check if SearchQuery already exists.
+    try:
+        search_query = SearchQuery.objects.get(query=query)
+    except SearchQuery.DoesNotExist:
+        search_query = SearchQuery.objects.create(
+            query=query, last_scraped_at=timezone.now())
+    # Check if ProductSearchQuery already exists.
+    if ProductSearchQuery.objects.filter(product=product,
+                                         search_query=search_query).exists():
+        product_search_query: ProductSearchQuery = ProductSearchQuery.objects.get(
+            product=product, search_query=search_query)
+        # Update search_index.
+        product_search_query.search_index = search_index
+        product_search_query.save()
+    else:
+        ProductSearchQuery.objects.create(product=product,
+                                          search_query=search_query,
+                                          search_index=search_index)
+
+
+def update_search_query_last_scraped_at(query):
+    with contextlib.suppress(SearchQuery.DoesNotExist):
+        search_query = SearchQuery.objects.get(query=query)
+        search_query.last_scraped_at = timezone.now()
+        search_query.save()
+
+
 class AmazonPipeline:
 
     @staticmethod
@@ -23,6 +55,8 @@ class AmazonPipeline:
             query = item.pop('search_query')
             search_index = item.pop('search_index')
 
+            update_search_query_last_scraped_at(query)
+
             # Check if ASIN already exists.
             if Product.already_exists(asin=adapter['asin']):
                 # Update the existing product.
@@ -32,26 +66,9 @@ class AmazonPipeline:
                 product.save()
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.AMAZON
-
                 # Create a new product.
                 product = item.save()
-
-            # Check if SearchQuery already exists.
-            search_query, created = SearchQuery.objects.get_or_create(
-                query=query)
-
-            # Check if ProductSearchQuery already exists.
-            if ProductSearchQuery.objects.filter(
-                    product=product, search_query=search_query).exists():
-                product_search_query: ProductSearchQuery = ProductSearchQuery.objects.get(
-                    product=product, search_query=search_query)
-                # Update search_index.
-                product_search_query.search_index = search_index
-                product_search_query.save()
-            else:
-                ProductSearchQuery.objects.create(product=product,
-                                                  search_query=search_query,
-                                                  search_index=search_index)
+                link_to_search_query(product, query, search_index)
         return item
 
 
@@ -64,7 +81,10 @@ class BizbazarPipeline:
             # Fetch the search query and the search index.
             query = item.pop('search_query')
             search_index = item.pop('search_index')
-            # Check if ASIN already exists.
+
+            update_search_query_last_scraped_at(query)
+
+            # Check if Code already exists.
             if Product.already_exists(code=adapter['code']):
                 # Update the existing product.
                 product: Product = Product.get_product(code=adapter['code'])
@@ -74,23 +94,7 @@ class BizbazarPipeline:
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.BIZBAZAR
                 product = item.save()
-
-                # Check if SearchQuery already exists.
-                search_query, created = SearchQuery.objects.get_or_create(
-                    query=query)
-
-                # Check if ProductSearchQuery already exists.
-                if ProductSearchQuery.objects.filter(
-                        product=product, search_query=search_query).exists():
-                    product_search_query: ProductSearchQuery = ProductSearchQuery.objects.get(
-                        product=product, search_query=search_query)
-                    # Update search_index.
-                    product_search_query.search_index = search_index
-                    product_search_query.save()
-                else:
-                    ProductSearchQuery.objects.create(product=product,
-                                                      search_query=search_query,
-                                                      search_index=search_index)
+                link_to_search_query(product, query, search_index)
         return item
 
 
@@ -103,7 +107,10 @@ class DarazPipeline:
             # Fetch the search query and the search index.
             query = item.pop('search_query')
             search_index = item.pop('search_index')
-            # Check if ASIN already exists.
+
+            update_search_query_last_scraped_at(query)
+
+            # Check if SKU already exists.
             if Product.already_exists(sku=adapter['sku']):
                 # Update the existing product.
                 product: Product = Product.get_product(sku=adapter['sku'])
@@ -113,23 +120,7 @@ class DarazPipeline:
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.DARAZ
                 product = item.save()
-
-                # Check if SearchQuery already exists.
-                search_query, created = SearchQuery.objects.get_or_create(
-                    query=query)
-
-                # Check if ProductSearchQuery already exists.
-                if ProductSearchQuery.objects.filter(
-                        product=product, search_query=search_query).exists():
-                    product_search_query: ProductSearchQuery = ProductSearchQuery.objects.get(
-                        product=product, search_query=search_query)
-                    # Update search_index.
-                    product_search_query.search_index = search_index
-                    product_search_query.save()
-                else:
-                    ProductSearchQuery.objects.create(product=product,
-                                                      search_query=search_query,
-                                                      search_index=search_index)
+                link_to_search_query(product, query, search_index)
         return item
 
 
@@ -142,7 +133,10 @@ class SastodealPipeline:
             # Fetch the search query and the search index.
             query = item.pop('search_query')
             search_index = item.pop('search_index')
-            # Check if ASIN already exists.
+
+            update_search_query_last_scraped_at(query)
+
+            # Check if SKU already exists.
             if Product.already_exists(sku=adapter['sku']):
                 # Update the existing product.
                 product: Product = Product.get_product(sku=adapter['sku'])
@@ -152,21 +146,5 @@ class SastodealPipeline:
             else:
                 item['ecommerce_site'] = Product.EcommerceSite.SASTODEAL
                 product = item.save()
-
-                # Check if SearchQuery already exists.
-                search_query, created = SearchQuery.objects.get_or_create(
-                    query=query)
-
-                # Check if ProductSearchQuery already exists.
-                if ProductSearchQuery.objects.filter(
-                        product=product, search_query=search_query).exists():
-                    product_search_query: ProductSearchQuery = ProductSearchQuery.objects.get(
-                        product=product, search_query=search_query)
-                    # Update search_index.
-                    product_search_query.search_index = search_index
-                    product_search_query.save()
-                else:
-                    ProductSearchQuery.objects.create(product=product,
-                                                      search_query=search_query,
-                                                      search_index=search_index)
+                link_to_search_query(product, query, search_index)
         return item
