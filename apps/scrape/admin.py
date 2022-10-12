@@ -92,9 +92,9 @@ class ProductSearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         'timestamp',
     )
     list_filter = (
-        'product',
-        'search_query',
         'timestamp',
+        'search_query',
+        'product__ecommerce_site',
     )
     search_fields = (
         'product__name',
