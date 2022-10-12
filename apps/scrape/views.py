@@ -8,6 +8,7 @@ import logging
 from .forms import ProductQueryForm
 from .models import (
     PriceHistory,
+    SearchQuery,
     Product,
 )
 from .views_logics import search_product
@@ -57,14 +58,24 @@ class ProductSearchView(View):
     form = ProductQueryForm
     template = 'scrape/product_search.html'
 
+    @staticmethod
+    def get_recent_searches():
+        return SearchQuery.objects.all().order_by('-created')[:5]
+
     def get(self, request, *args, **kwargs):
         form = self.form()
-        context = {'form': form}
+        context = {
+            'form': form,
+            'recent_searches': self.get_recent_searches(),
+        }
         return render(request, self.template, context)
 
     def post(self, request, *args, **kwargs):
         form = self.form(request.POST)
-        context = {'form': form}
+        context = {
+            'form': form,
+            'recent_searches': self.get_recent_searches(),
+        }
         if not form.is_valid():
             ic(form.errors)
             return render(request, self.template, context)
@@ -76,5 +87,9 @@ class ProductSearchView(View):
             form.errors['site'] = ['Selecting all sites is not supported.']
             return render(request, self.template, context)
         search_product(site, query)
-        context = {'form': form, 'query': query}
+        context = {
+            'form': form,
+            'query': query,
+            'recent_searches': self.get_recent_searches(),
+        }
         return render(request, self.template, context)
