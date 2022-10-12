@@ -155,7 +155,10 @@ class ProductSearchQuery(models.Model):
 
 
 class PriceHistory(models.Model):
-    product = models.ForeignKey('scrape.Product', on_delete=models.CASCADE)
+    product = models.ForeignKey('scrape.Product',
+                                on_delete=models.CASCADE,
+                                related_name='price_histories',
+                                related_query_name='price_histories')
     price = models.CharField(max_length=255, verbose_name=_('Price'))
     timestamp = models.DateTimeField(auto_now_add=True)
 

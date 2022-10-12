@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.contrib.humanize.templatetags.humanize import naturaltime
 from django.utils.safestring import mark_safe
 from core.utils.admin import EnhancedAdminMixin
-
+from .admin_filters import MultiHistoryExistsFilter
 from .models import (
     PriceHistory,
     Product,
@@ -283,4 +283,5 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
 @admin.register(PriceHistory)
 class PriceHistoryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     list_display = ('product', 'price', 'timestamp')
-    list_filter = ('product', 'timestamp')
+    list_filter = ('product', 'timestamp', MultiHistoryExistsFilter)
+    search_fields = ('product__name', )
