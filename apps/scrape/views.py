@@ -1,15 +1,22 @@
+import logging
+
 from django.db.models.functions import TruncDay
-from django.http import JsonResponse
+from django.http import (
+    HttpResponseRedirect,
+    JsonResponse,
+)
 from django.shortcuts import render
+from django.urls import reverse_lazy
 from django.views import View
 
 from icecream import ic
-import logging
+
 from .forms import ProductQueryForm
 from .models import (
     PriceHistory,
-    SearchQuery,
     Product,
+    ProductSearchQuery,
+    SearchQuery,
 )
 from .views_logics import search_product
 
@@ -63,11 +70,40 @@ class ProductSearchView(View):
         return SearchQuery.objects.all().order_by('-last_scraped_at')[:5]
 
     def get(self, request, *args, **kwargs):
+        # sourcery skip: use-named-expression
         form = self.form()
         context = {
             'form': form,
             'recent_searches': self.get_recent_searches(),
         }
+
+        # Get last scraped search query.
+        last_search: SearchQuery = SearchQuery.objects.all().order_by(
+            '-last_scraped_at').first()
+        empty_queryset = Product.objects.none()
+        daraz_products = empty_queryset
+        amazon_products = empty_queryset
+        sastodeal_products = empty_queryset
+        bizbazar_products = empty_queryset
+        if last_search:
+            product_search_queries = ProductSearchQuery.objects.filter(
+                search_query=last_search).select_related('product')
+            products = Product.objects.filter(
+                product_search_queries__in=product_search_queries)
+            daraz_products = products.filter(
+                ecommerce_site=Product.EcommerceSite.DARAZ)[:10]
+            amazon_products = products.filter(
+                ecommerce_site=Product.EcommerceSite.AMAZON)[:10]
+            sastodeal_products = products.filter(
+                ecommerce_site=Product.EcommerceSite.SASTODEAL)[:10]
+            bizbazar_products = products.filter(
+                ecommerce_site=Product.EcommerceSite.BIZBAZAR)[:10]
+
+        context['daraz_products'] = daraz_products
+        context['amazon_products'] = amazon_products
+        context['sastodeal_products'] = sastodeal_products
+        context['bizbazar_products'] = bizbazar_products
+
         return render(request, self.template, context)
 
     def post(self, request, *args, **kwargs):
@@ -82,14 +118,13 @@ class ProductSearchView(View):
         query = form.cleaned_data.get('query')
         site = form.cleaned_data.get('site')
         logger.info(f'Query: {query}, Site: {site}')
-        if site == 'all':
-            # Add error message.
-            form.errors['site'] = ['Selecting all sites is not supported.']
+        try:
+            if site == 'all':
+                for site in Product.EcommerceSite:
+                    search_product(query, site.lower())
+            else:
+                search_product(site, query)
+            return HttpResponseRedirect(reverse_lazy('scrape:product_search'))
+        except Exception as e:
+            logger.error(e)
             return render(request, self.template, context)
-        search_product(site, query)
-        context = {
-            'form': form,
-            'query': query,
-            'recent_searches': self.get_recent_searches(),
-        }
-        return render(request, self.template, context)

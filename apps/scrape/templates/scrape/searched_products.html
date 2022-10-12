@@ -1,0 +1,160 @@
+{% load static %}
+
+<style>
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+</style>
+
+<div class="container">
+    <div class="row">
+        <div class="col-sm-12 col-md-6 col-lg-3">
+            <div class="card mb-4 box-shadow">
+                <div class="card-header">
+                    <p class="my-0 fw-bold text-info">
+                        <img src="{% static 'images/daraz.png' %}"
+                             alt="daraz" width="12px"> &nbsp;
+                        DARAZ
+                    </p>
+                </div>
+                <div class="card-body">
+                    {% for daraz_product in daraz_products %}
+                        <div class="card rounded shadow mt-2 p-2">
+                            <div class="row">
+                                <div class="col-3">
+                                    <img src="{{ daraz_product.image_link }}"
+                                         alt="daraz" width="50px" class="ps-2 pt-2">
+                                </div>
+                                <div class="col-9">
+                                    <p class="small fw-bold m-0 m-0">
+                                        {{ daraz_product.name }}
+                                    </p>
+                                    <span class="badge bg-success fw-bold card-text m-0">
+                                    Rs. {{ daraz_product.price }}
+                                </span>
+                                    <br/>
+                                    <small class="text-muted text-right">
+                                        <i class="fas fa-user"></i>
+                                        {{ daraz_product.vendor }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-6 col-lg-3">
+            <div class="card mb-4 box-shadow">
+                <div class="card-header">
+                    <p class="my-0 fw-bold text-info">
+                        <img src="{% static 'images/sastodeal.png' %}"
+                             alt="daraz" width="20px"> &nbsp;
+                        SASTODEAL
+                    </p>
+                </div>
+                <div class="card-body">
+                    {% for sastodeal_product in sastodeal_products %}
+                        <div class="card rounded shadow mt-2 p-2">
+                            <div class="row">
+                                <div class="col-3">
+                                    <img src="{{ sastodeal_product.image_link }}"
+                                         alt="daraz" width="50px" class="ps-2 pt-2">
+                                </div>
+                                <div class="col-9">
+                                    <p class="small fw-bold m-0 m-0">
+                                        {{ sastodeal_product.name }}
+                                    </p>
+                                    <span class="badge bg-success fw-bold card-text m-0">
+                                    Rs. {{ sastodeal_product.price }}
+                                </span>
+                                    <br/>
+                                    <small class="text-muted text-right">
+                                        <i class="fas fa-user"></i>
+                                        {{ sastodeal_product.vendor }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-6 col-lg-3">
+            <div class="card mb-4 box-shadow">
+                <div class="card-header">
+                    <p class="my-0 fw-bold text-info">
+                        <img src="{% static 'images/bizbazar.png' %}"
+                             alt="daraz" width="15px"> &nbsp;
+                        BIZBAZAR
+                    </p>
+                </div>
+                <div class="card-body">
+                    {% for bizbazar_product in bizbazar_products %}
+                        <div class="card rounded shadow mt-2 p-2">
+                            <div class="row">
+                                <div class="col-3">
+                                    <img src="{{ bizbazar_product.image_link }}"
+                                         alt="daraz" width="50px" class="ps-2 pt-2">
+                                </div>
+                                <div class="col-9">
+                                    <p class="small fw-bold m-0 m-0">
+                                        {{ bizbazar_product.name }}
+                                    </p>
+                                    <span class="badge bg-success fw-bold card-text m-0">
+                                    Rs. {{ bizbazar_product.price }}
+                                </span>
+                                    <br/>
+                                    <small class="text-muted text-right">
+                                        <i class="fas fa-user"></i>
+                                        {{ bizbazar_product.vendor }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-6 col-lg-3">
+            <div class="card mb-4 box-shadow">
+                <div class="card-header">
+                    <p class="my-0 fw-bold text-info">
+                        <img src="{% static 'images/amazon.png' %}"
+                             alt="daraz" width="15px"> &nbsp;
+                        AMAZON
+                    </p>
+                </div>
+                <div class="card-body">
+                    {% for amazon_product in amazon_products %}
+                        <div class="card rounded shadow mt-2 p-2">
+                            <div class="row">
+                                <div class="col-3">
+                                    <img src="{{ amazon_product.image_link }}"
+                                         alt="daraz" width="50px" class="ps-2 pt-2">
+                                </div>
+                                <div class="col-9">
+                                    <p class="small fw-bold m-0 m-0">
+                                        {{ amazon_product.name }}
+                                    </p>
+                                    <span class="badge bg-success fw-bold card-text m-0">
+                                    Rs. {{ amazon_product.price }}
+                                </span>
+                                    <br/>
+                                    <small class="text-muted text-right">
+                                        <i class="fas fa-user"></i>
+                                        {{ amazon_product.vendor }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

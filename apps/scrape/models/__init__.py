@@ -137,7 +137,8 @@ class Product(ScrapeMixin, TimeStampedModel):
 class ProductSearchQuery(models.Model):
     product = models.ForeignKey('scrape.Product',
                                 on_delete=models.CASCADE,
-                                related_name='product_search_queries')
+                                related_name='product_search_queries',
+                                related_query_name='product_search_queries')
     search_query = models.ForeignKey('scrape.SearchQuery',
                                      on_delete=models.CASCADE,
                                      related_name='product_search_queries')
