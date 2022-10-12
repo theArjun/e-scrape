@@ -6,8 +6,8 @@ from . import views
 app_name = 'scrape'
 
 urlpatterns = [
-    path('', views.ProductSearchView.as_view(), name='product_search'),
     path('chart/data/<int:product_id>/',
          views.ChartDataView.as_view(),
          name='chart_data'),
+    path('', views.ProductSearchView.as_view(), name='product_search'),
 ]

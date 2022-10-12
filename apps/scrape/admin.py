@@ -28,8 +28,6 @@ class SearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         'modified',
     )
 
-    change_list_template = 'scrape/searchquery/change_list.html'
-
     @admin.display(description='Product Composition', ordering='query')
     def _product_composition(self, obj):
 

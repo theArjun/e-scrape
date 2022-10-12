@@ -1,3 +1,5 @@
+from django.urls import reverse_lazy
+
 BATON = {
     'MENU_ALWAYS_COLLAPSED':
         False,
@@ -68,7 +70,7 @@ BATON = {
                     'type': 'model',
                     'app': 'scrape',
                     'name': 'searchquery',
-                    'label': 'Product Search',
+                    'label': 'Query',
                     'icon': 'fas fa-search',
                 },
                 {
@@ -81,18 +83,17 @@ BATON = {
                 {
                     'type': 'model',
                     'app': 'scrape',
-                    'name': 'productsearchquery',
-                    'label': 'Product Search Query',
-                    'icon': 'fas fa-search-plus',
-                },
-                {
-                    'type': 'model',
-                    'app': 'scrape',
                     'name': 'pricehistory',
                     'label': 'Price History',
                     'icon': 'fas fa-history',
                 },
             ]
+        },
+        {
+            'type': 'free',
+            'label': 'Search Products',
+            'icon': 'fas fa-search',
+            'url': reverse_lazy('scrape:product_search'),
         },
     ),
 }

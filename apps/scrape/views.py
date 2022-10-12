@@ -3,6 +3,8 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.views import View
 
+from icecream import ic
+
 from .forms import ProductQueryForm
 from .models import (
     PriceHistory,
@@ -61,10 +63,16 @@ class ProductSearchView(View):
 
     def post(self, request, *args, **kwargs):
         form = self.form(request.POST)
+        context = {'form': form}
         if not form.is_valid():
-            context = {'form': form}
+            ic(form.errors)
             return render(request, self.template, context)
         query = form.cleaned_data.get('query')
-        search_product('amazon', query)
+        site = form.cleaned_data.get('site')
+        if site == 'all':
+            # Add error message.
+            form.errors['site'] = ['Selecting all sites is not supported.']
+            return render(request, self.template, context)
+        search_product(site, query)
         context = {'form': form, 'query': query}
         return render(request, self.template, context)

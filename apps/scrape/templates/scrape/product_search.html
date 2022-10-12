@@ -1,41 +1,58 @@
-{% extends "admin/base_site.html" %}
+{% extends "admin/index.html" %}
 {% load i18n static %}
 
 {% block branding %}
     <a href="{% url 'admin:index' %}">
         <h1 id="site-name">{% trans 'E-Scrape' %}</h1>
     </a>
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+
 {% endblock %}
 
 {% block content %}
     <div class="container-fluid py-5 text-center">
-        <h1 class="display-5">Search Product</h1>
+        <h1 class="fw-bold display-5">Search Product</h1>
         <div class="d-flex mt-5">
-            <form action="" method="POST" class="mx-auto">
+            <form action="" method="POST" class="mx-auto" id="scrape" name="scrape">
                 {% csrf_token %}
                 <div class="input-group">
                     <div class="form-outline" style="min-width: 700px;">
                         {{ form.query }}
                     </div>
+                    {{ form.site }}
                 </div>
+                <small class="text-danger">
+                    {% for error, error_message in form.errors.items %}
+                        {{ error|title }}: {{ error_message.0 }}
+                    {% endfor %}
+                </small>
                 <div class="mt-4 ">
-                    <button type="submit" class="btn btn-outline-secondary me-3" name="all_search">
+                    <button class="btn btn-outline-info me-3" name="daraz_search"
+                            onclick="return updateSite('daraz')">
                         <img src="{% static 'images/daraz.png' %}"
                              alt="daraz" width="12px">
                     </button>
-                    <button type="submit" class="btn btn-outline-secondary me-3" name="all_search">
+                    <button class="btn btn-outline-info me-3" name="sastodeal_search"
+                            onclick="return updateSite('sastodeal')">
                         <img src="{% static 'images/sastodeal.png' %}"
                              alt="daraz" width="15px">
                     </button>
-                    <button type="submit" class="btn btn-outline-secondary me-3" name="all_search">
+                    <button class="btn btn-outline-info me-3" name="bizbazar_search"
+                            onclick="return updateSite('bizbazar')">
                         <img src="{% static 'images/bizbazar.png' %}"
                              alt="daraz" width="15px">
                     </button>
-                    <button type="submit" class="btn btn-outline-secondary me-3" name="all_search">
+                    <button class="btn btn-outline-info me-3" name="amazon_search"
+                            onclick="return updateSite('amazon')">
                         <img src="{% static 'images/amazon.png' %}"
                              alt="daraz" width="15px">
                     </button>
-                    <button type="submit" class="btn btn-outline-secondary me-3" name="all_search">
+                    <button class="btn btn-outline-info me-3" name="all_search" onclick="return updateSite('all')">
                         <i class="fas fa-search"></i>
                     </button>
                 </div>
@@ -48,6 +65,11 @@
     <script>
         window.onload = function () {
             document.title = "Search | E-Scrape";
+        }
+
+        function updateSite(site) {
+            document.getElementById("site").value = site;
+            document.forms["scrape"].submit();
         }
     </script>
 {% endblock content %}
