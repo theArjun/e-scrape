@@ -136,7 +136,7 @@ class ProductSearchView(LoginRequiredMixin, View):
                 search_product('daraz', query, plus=True)
             else:
                 search_product(site, query)
-            return HttpResponseRedirect(reverse_lazy('scrape:product_search'))
+            return HttpResponseRedirect(reverse_lazy('scrape:product_search') + '?query=' + query)
         except Exception as e:
             logger.error(e)
             return render(request, self.template, context)
