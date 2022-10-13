@@ -14,5 +14,5 @@ following commands to setup the project.
 You may check the Database password and other credentials in `.env`
 
 ```commandline
-python setup.py
+python start.py
 ```
