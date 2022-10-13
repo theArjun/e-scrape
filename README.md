@@ -1,15 +1,18 @@
 # Usage Instructions
 
-Make sure you have list.xlsx in the products directory that contains the 
-list of products name.
-
 ## Setup
 
 ```shell
 pip install -r requirements.txt
 ```
 
-### Scrape from Bizbazar
+### Setup Project
+
+Make sure you've a PostgreSQL database running on your machine. Then run the
+following commands to setup the project.
+
+You may check the Database password and other credentials in `.env`
+
 ```commandline
-scrapy crawl bizbazar -a query=Sari
+python setup.py
 ```
