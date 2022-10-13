@@ -17,7 +17,7 @@ from django.template.loader import get_template
 from .resources import SearchQueryResource
 from import_export.admin import ImportMixin
 from import_export.formats import base_formats
-from .admin_actions import search_across_daraz, search_across_sastodeal, search_across_amazon, search_across_bizbazar
+from .admin_actions import search_across_daraz, search_across_sastodeal, search_across_amazon, search_across_bizbazar, merge_selected
 
 
 @admin.register(SearchQuery)
@@ -36,6 +36,7 @@ class SearchQueryAdmin(ImportMixin, EnhancedAdminMixin, admin.ModelAdmin):
         search_across_sastodeal,
         search_across_amazon,
         search_across_bizbazar,
+        merge_selected,
     )
 
     @admin.display(description='Product Composition', ordering='query')

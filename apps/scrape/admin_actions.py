@@ -29,3 +29,12 @@ def search_across_bizbazar(modeladmin, request, queryset):
     for search_query in queryset:
         search_product('bizbazar', search_query.query)
     modeladmin.message_user(request, 'Search across Bizbazar initiated')
+
+
+@admin.action(description='Merge selected')
+def merge_selected(modeladmin, request, queryset):
+    if queryset.count() > 1:
+        queryset.first().merge_with_other_query(queryset[1:])
+        modeladmin.message_user(request, 'Merged successfully')
+    else:
+        modeladmin.message_user(request, 'Please select more than one query')

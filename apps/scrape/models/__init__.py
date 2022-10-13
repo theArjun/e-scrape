@@ -1,3 +1,5 @@
+from typing import List
+
 from django.apps import apps
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -24,6 +26,18 @@ class SearchQuery(TimeStampedModel):
 
     def update_last_scraped(self):
         self.last_scraped_at = timezone.now()
+        self.save()
+
+    def merge_with_other_query(self, other_queries):
+        ProductSearchQueryModel = apps.get_model('scrape', 'ProductSearchQuery')
+        for other_query in other_queries:
+            product_search_queries: List[
+                ProductSearchQueryModel] = ProductSearchQueryModel.objects.filter(
+                    search_query=other_query)
+            for product_search_query in product_search_queries:
+                product_search_query.search_query = self
+                product_search_query.save()
+            other_query.delete()
         self.save()
 
 
