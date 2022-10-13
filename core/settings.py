@@ -17,7 +17,6 @@ from decouple import config
 
 from core.config.baton import BATON  # noqa F403
 
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 PROJECT_DIR = BASE_DIR / 'core'
@@ -170,3 +169,6 @@ MEDIA_URL = '/media/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'users.User'
+
+LOGIN_URL = '/'
+LOGIN_REDIRECT_URL = '/'

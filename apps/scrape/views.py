@@ -1,5 +1,6 @@
 import logging
 
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models.functions import TruncDay
 from django.http import (
     HttpResponseRedirect,
@@ -61,7 +62,7 @@ class ChartView(View):
                                 status=404)
 
 
-class ProductSearchView(View):
+class ProductSearchView(LoginRequiredMixin, View):
     form = ProductQueryForm
     template = 'scrape/search.html'
 
