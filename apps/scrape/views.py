@@ -134,6 +134,8 @@ class ProductSearchView(View):
             if site == 'all':
                 for site in Product.EcommerceSite:
                     search_product(query, site.lower())
+            if site == 'daraz_plus':
+                search_product('daraz', query, plus=True)
             else:
                 search_product(site, query)
             return HttpResponseRedirect(reverse_lazy('scrape:product_search'))

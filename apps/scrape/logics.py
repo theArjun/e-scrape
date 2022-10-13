@@ -2,9 +2,14 @@ import argparse
 import os
 
 
-def search_product(provider, query, limit=15):
-    os.system(
-        f'scrapy crawl {provider} -a query="{query}" -a limit={str(limit)}')
+def search_product(provider, query, limit=15, plus=False):
+    if plus:
+        os.system(
+            f'scrapy crawl {provider} -a query="{query}" -a limit={limit} -a plus=True'
+        )
+    else:
+        os.system(
+            f'scrapy crawl {provider} -a query="{query}" -a limit={str(limit)}')
     # from scrapy.crawler import CrawlerRunner
     # from scrapy.utils.project import get_project_settings
 
