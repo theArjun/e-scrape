@@ -80,14 +80,14 @@ class ProductSearchView(LoginRequiredMixin, View):
 
         # Fetch the query from the url.
         query = request.GET.get('query')
-        if query:
-            last_search: SearchQuery = SearchQuery.objects.filter(
-                query=query).first()
-            if not last_search:
-                # Get last scraped search query.
-                last_search: SearchQuery = SearchQuery.objects.all().order_by(
-                    '-last_scraped_at').first()
-        else:
+        if not query:
+            return render(request, self.template, {
+                **context,
+                'no_query': True
+            })
+        last_search: SearchQuery = SearchQuery.objects.filter(
+            query=query).first()
+        if not last_search:
             # Get last scraped search query.
             last_search: SearchQuery = SearchQuery.objects.all().order_by(
                 '-last_scraped_at').first()
