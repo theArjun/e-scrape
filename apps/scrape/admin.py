@@ -3,7 +3,7 @@ from typing import List
 from django.contrib import admin
 from django.contrib.humanize.templatetags.humanize import naturaltime
 from django.template.loader import get_template
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 from django.utils.safestring import mark_safe
 from import_export.admin import ImportMixin
 from import_export.formats import base_formats
@@ -340,7 +340,7 @@ class PriceHistoryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
 
 @admin.register(Vendor)
 class VendorAdmin(EnhancedAdminMixin, admin.ModelAdmin):
-    list_display = ('name', '_ecommerce_site',)
+    list_display = ('name', '_ecommerce_site', '_products',)
     list_filter = ('site',)
     search_fields = ('name',)
 
@@ -357,6 +357,14 @@ class VendorAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         css = css_mappings.get(obj.site, 'DEFAULT')
         return mark_safe(
             f'<span class="badge bg-{css}">{obj.site}</span>')
+
+    @admin.display(description='Products', ordering='name')
+    def _products(self, obj):
+        count = obj.vendor_products.count()
+        base_url = reverse('admin:scrape_product_changelist')
+        query_param = f'?vendor__iexact={obj.name}'
+        return mark_safe(
+            f'<a href="{base_url}{query_param}">{count}</a>')
 
 
 @admin.register(VendorProduct)
