@@ -6,8 +6,6 @@ from scrapy.loader import ItemLoader
 
 from decouple import config
 from fake_useragent import UserAgent
-from icecream import ic
-from scrapy_splash import SplashRequest
 
 from core.utils.data import (
     ECOMMERCE_SITES,
@@ -16,7 +14,6 @@ from core.utils.data import (
 from core.utils.exceptions import QueryNotProvided
 from core.utils.urls import get_url_param
 from ecommerce.items import BizbazarProductScraperItem
-
 
 UA = UserAgent()
 
@@ -45,11 +42,11 @@ class BizbazarSpider(scrapy.Spider):
         base_url = ECOMMERCE_SITES[Site.BIZBAZAR.value]
         url = base_url.format(get_url_param(self.query))
         logger.info('Starting request to %s', url)
-        yield SplashRequest(url=url,
-                            callback=self.parse,
-                            headers={
-                                'User-Agent': UA.random,
-                            })
+        yield scrapy.Request(url=url,
+                             callback=self.parse,
+                             headers={
+                                 'User-Agent': UA.random,
+                             })
 
     def parse(self, response: HtmlResponse, **kwargs):
 
@@ -68,15 +65,15 @@ class BizbazarSpider(scrapy.Spider):
                 break
             product_url = product.css('div.ut2-gl__image > a').attrib.get(
                 'href')
-            request = SplashRequest(product_url,
-                                    callback=self.parse_product,
-                                    meta={
-                                        'index': index,
-                                    },
-                                    headers={
-                                        'Referer': referrer_url,
-                                        'User-Agent': UA.random,
-                                    })
+            request = scrapy.Request(product_url,
+                                     callback=self.parse_product,
+                                     meta={
+                                         'index': index,
+                                     },
+                                     headers={
+                                         'Referer': referrer_url,
+                                         'User-Agent': UA.random,
+                                     })
             referrer_url = product_url
             yield request
 
