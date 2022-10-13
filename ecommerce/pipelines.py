@@ -1,7 +1,6 @@
 import contextlib
 
 from django.utils import timezone
-
 from itemadapter import ItemAdapter
 
 from ecommerce.items import (
@@ -14,6 +13,7 @@ from scrape.models import (
     Product,
     ProductSearchQuery,
     SearchQuery,
+    VendorProduct, Vendor
 )
 
 
@@ -38,6 +38,21 @@ def link_to_search_query(product, query, search_index):
                                           search_index=search_index)
     search_query.is_searched = True
     search_query.save()
+
+
+def link_to_vendor(product, site):
+    vendor_name = product.vendor
+    # Check if vendor already exists.
+    try:
+        vendor = Vendor.objects.get(name=vendor_name)
+    except Vendor.DoesNotExist:
+        vendor = Vendor.objects.create(name=vendor_name, site=site)
+
+    # Link only if VendorProduct doesn't exist.
+    if not VendorProduct.objects.filter(product=product,
+                                        vendor=vendor).exists():
+        VendorProduct.objects.create(product=product,
+                                     vendor=vendor)
 
 
 def update_search_query_last_scraped_at(query):
@@ -71,6 +86,7 @@ class AmazonPipeline:
                 # Create a new product.
                 product = item.save()
                 link_to_search_query(product, query, search_index)
+                link_to_vendor(product, Vendor.EcommerceSite.AMAZON)
         return item
 
 
@@ -97,6 +113,7 @@ class BizbazarPipeline:
                 item['ecommerce_site'] = Product.EcommerceSite.BIZBAZAR
                 product = item.save()
                 link_to_search_query(product, query, search_index)
+                link_to_vendor(product, Vendor.EcommerceSite.BIZBAZAR)
         return item
 
 
@@ -123,6 +140,7 @@ class DarazPipeline:
                 item['ecommerce_site'] = Product.EcommerceSite.DARAZ
                 product = item.save()
                 link_to_search_query(product, query, search_index)
+                link_to_vendor(product, Vendor.EcommerceSite.DARAZ)
         return item
 
 
@@ -149,4 +167,5 @@ class SastodealPipeline:
                 item['ecommerce_site'] = Product.EcommerceSite.SASTODEAL
                 product = item.save()
                 link_to_search_query(product, query, search_index)
+                link_to_vendor(product, Vendor.EcommerceSite.SASTODEAL)
         return item
