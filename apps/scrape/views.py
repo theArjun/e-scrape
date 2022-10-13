@@ -25,7 +25,6 @@ logger = logging.getLogger(__name__)
 
 
 class ChartDataAPIView(View):
-
     @staticmethod
     def get(request, product_id=None):
         try:
@@ -101,16 +100,14 @@ class ProductSearchView(LoginRequiredMixin, View):
         if last_search:
             product_search_queries = ProductSearchQuery.objects.filter(
                 search_query=last_search).select_related('product')
-            products = Product.objects.filter(
-                product_search_queries__in=product_search_queries)
-            daraz_products = products.filter(
-                ecommerce_site=Product.EcommerceSite.DARAZ)[:10]
-            amazon_products = products.filter(
-                ecommerce_site=Product.EcommerceSite.AMAZON)[:10]
-            sastodeal_products = products.filter(
-                ecommerce_site=Product.EcommerceSite.SASTODEAL)[:10]
-            bizbazar_products = products.filter(
-                ecommerce_site=Product.EcommerceSite.BIZBAZAR)[:10]
+            daraz_products = product_search_queries.filter(
+                product__ecommerce_site=Product.EcommerceSite.DARAZ).order_by('search_index')[:10]
+            amazon_products = product_search_queries.filter(
+                product__ecommerce_site=Product.EcommerceSite.AMAZON).order_by('search_index')[:10]
+            sastodeal_products = product_search_queries.filter(
+                product__ecommerce_site=Product.EcommerceSite.SASTODEAL).order_by('search_index')[:10]
+            bizbazar_products = product_search_queries.filter(
+                product__ecommerce_site=Product.EcommerceSite.BIZBAZAR).order_by('search_index')[:10]
 
         context['daraz_products'] = daraz_products
         context['amazon_products'] = amazon_products
