@@ -343,6 +343,7 @@ class VendorAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     list_display = ('name', '_ecommerce_site', '_products',)
     list_filter = ('site',)
     search_fields = ('name',)
+    readonly_fields = ('name', 'site',)
 
     @admin.display(description='Site', ordering='name')
     def _ecommerce_site(self, obj):
@@ -370,5 +371,6 @@ class VendorAdmin(EnhancedAdminMixin, admin.ModelAdmin):
 @admin.register(VendorProduct)
 class VendorProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     list_display = ('vendor', 'product',)
-    list_filter = ('vendor', 'product')
+    list_filter = ('vendor',)
     search_fields = ('vendor__name', 'product__name')
+    readonly_fields = ('vendor', 'product',)
