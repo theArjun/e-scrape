@@ -5,7 +5,7 @@ from django.contrib.humanize.templatetags.humanize import naturaltime
 from django.template.loader import get_template
 from django.urls import reverse_lazy, reverse
 from django.utils.safestring import mark_safe
-from import_export.admin import ImportMixin
+from import_export.admin import ImportMixin, ExportActionMixin
 from import_export.formats import base_formats
 
 from core.utils.admin import EnhancedAdminMixin
@@ -18,7 +18,7 @@ from .models import (
     SearchQuery,
     Vendor, VendorProduct
 )
-from .resources import SearchQueryResource
+from .resources import SearchQueryResource, ProductResource
 from .views import ChartView
 
 
@@ -175,7 +175,7 @@ class PriceHistoryInline(admin.TabularInline):
 
 
 @admin.register(Product)
-class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
+class ProductAdmin(ExportActionMixin,  EnhancedAdminMixin, admin.ModelAdmin):
     list_display = (
         '_unique_id',
         'name',
@@ -197,6 +197,7 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         PriceHistoryInline,
         ProductSearchQueryInline,
     ]
+    resource_class = ProductResource
 
     fieldsets = (
         (
@@ -329,6 +330,17 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
                  name='price_history_chart'),
         ]
         return my_urls + urls
+
+    @staticmethod
+    def _used_formats():
+        formats = (
+            base_formats.CSV,
+            base_formats.XLSX,
+        )
+        return [f for f in formats if f().can_export()]
+
+    def get_export_formats(self):
+        return self._used_formats()
 
 
 @admin.register(PriceHistory)
