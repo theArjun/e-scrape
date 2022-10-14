@@ -15,12 +15,10 @@ class SearchQueryResource(resources.ModelResource):
         import_id_fields = ('query', )
 
     def before_import_row(self, row, **kwargs):
+        # sourcery skip: assign-if-exp, reintroduce-else, swap-if-else-branches, use-named-expression
         query = row.get('query')
         if not query:
             raise ValueError('Query is required.')
         if search_query := SearchQuery.objects.filter(query=query).first():
             return search_query
-        now = timezone.now()
-        three_days_ago = now - timedelta(days=3)
-        return SearchQuery.objects.create(query=query,
-                                          last_scraped_at=three_days_ago)
+        return SearchQuery.objects.create(query=query)

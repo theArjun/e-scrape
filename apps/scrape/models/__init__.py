@@ -14,7 +14,7 @@ from django.utils import timezone
 
 class SearchQuery(TimeStampedModel):
     query = models.CharField(max_length=255, unique=True)
-    last_scraped_at = models.DateTimeField()
+    last_scraped_at = models.DateTimeField(null=True, blank=True)
     is_searched = models.BooleanField(default=False)
 
     class Meta:
