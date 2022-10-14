@@ -91,16 +91,19 @@
         </div>
     </div>
 
+    <span id="loading"></span>
 
-    {% if no_query %}
-        <div class="container">
-            <img src="{% static 'images/data_processing.svg' %}" alt="Data
+    <div id="results">
+        {% if no_query %}
+            <div class="container">
+                <img src="{% static 'images/data_processing.svg' %}" alt="Data
             Processing" width="500px"
-                 class="img-fluid mx-auto d-block">
-        </div>
-    {% else %}
-        {% include 'scrape/searched_products.html' %}
-    {% endif %}
+                     class="img-fluid mx-auto d-block">
+            </div>
+        {% else %}
+            {% include 'scrape/searched_products.html' %}
+        {% endif %}
+    </div>
 
     <script>
         window.onload = function () {
@@ -108,6 +111,9 @@
         }
 
         function updateSite(site) {
+            // Add loader css
+            document.getElementById("results").style.display = "none";
+            document.getElementById("loading").classList.add("loader");
             document.getElementById("site").value = site;
             document.forms["scrape"].submit();
         }

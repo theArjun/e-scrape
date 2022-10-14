@@ -1,4 +1,5 @@
 {% extends 'admin/base.html' %}
+{% load static %}
 
 {% block extrastyle %}
     <style>
@@ -26,7 +27,7 @@
             font-size: 12px;
         }
     </style>
-
+    <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
     <script>
         var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
         var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
