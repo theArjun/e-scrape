@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.contrib.humanize.templatetags.humanize import naturaltime
 from django.utils.safestring import mark_safe
 from core.utils.admin import EnhancedAdminMixin
-from .admin_filters import MultiHistoryExistsFilter
+from .admin_filters import MultiHistoryExistsFilter, ProductExistsForSearchQuery
 from .models import (
     PriceHistory,
     Product,
@@ -28,7 +28,8 @@ class SearchQueryAdmin(ImportMixin, EnhancedAdminMixin, admin.ModelAdmin):
         'is_searched',
         'last_scraped_at',
     )
-    list_filter = ('last_scraped_at', 'is_searched')
+    list_filter = ('last_scraped_at', 'is_searched',
+                   ProductExistsForSearchQuery)
     ordering = ('-last_scraped_at', )
     resource_class = SearchQueryResource
     actions = (
