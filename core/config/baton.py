@@ -90,6 +90,13 @@ BATON = {
             ]
         },
         {
+            'type': 'model',
+            'label': 'Vendor',
+            'icon': 'fas fa-user-tie',
+            'app': 'scrape',
+            'name': 'vendor',
+        },
+        {
             'type': 'free',
             'label': 'Search Products',
             'icon': 'fas fa-search',

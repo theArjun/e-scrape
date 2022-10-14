@@ -2,22 +2,24 @@ from typing import List
 
 from django.contrib import admin
 from django.contrib.humanize.templatetags.humanize import naturaltime
+from django.template.loader import get_template
+from django.urls import reverse_lazy, reverse
 from django.utils.safestring import mark_safe
+from import_export.admin import ImportMixin
+from import_export.formats import base_formats
+
 from core.utils.admin import EnhancedAdminMixin
-from .admin_filters import MultiHistoryExistsFilter, ProductExistsForSearchQuery
+from .admin_actions import search_across_daraz, search_across_sastodeal, search_across_amazon, search_across_bizbazar, merge_selected
+from .admin_filters import MultiHistoryExistsFilter
 from .models import (
     PriceHistory,
     Product,
     ProductSearchQuery,
     SearchQuery,
+    Vendor, VendorProduct
 )
-from .views import ChartView
-from django.urls import reverse_lazy
-from django.template.loader import get_template
 from .resources import SearchQueryResource
-from import_export.admin import ImportMixin
-from import_export.formats import base_formats
-from .admin_actions import search_across_daraz, search_across_sastodeal, search_across_amazon, search_across_bizbazar, merge_selected
+from .views import ChartView
 
 
 @admin.register(SearchQuery)
@@ -28,9 +30,8 @@ class SearchQueryAdmin(ImportMixin, EnhancedAdminMixin, admin.ModelAdmin):
         'is_searched',
         'last_scraped_at',
     )
-    list_filter = ('last_scraped_at', 'is_searched',
-                   ProductExistsForSearchQuery)
-    ordering = ('-last_scraped_at', )
+    list_filter = ('last_scraped_at', 'is_searched')
+    ordering = ('-last_scraped_at',)
     resource_class = SearchQueryResource
     actions = (
         search_across_daraz,
@@ -71,7 +72,7 @@ class SearchQueryAdmin(ImportMixin, EnhancedAdminMixin, admin.ModelAdmin):
         }
         composition_data = {k: v for k, v in data.items() if v != 0}
         url = reverse_lazy('admin:scrape_productsearchquery_changelist'
-                          ) + f'?search_query__id__exact={obj.id}'
+                           ) + f'?search_query__id__exact={obj.id}'
         context = {
             'count': count,
             'url': url,
@@ -128,9 +129,9 @@ class ProductSearchQueryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         'product__name',
         'search_query__query',
     )
-    readonly_fields = ('timestamp', )
+    readonly_fields = ('timestamp',)
     show_change_link = True
-    ordering = ('search_index', )
+    ordering = ('search_index',)
     date_hierarchy = 'timestamp'
 
     def has_add_permission(self, request, obj=None):
@@ -191,7 +192,7 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
         'ecommerce_site',
         'status',
     )
-    search_fields = ('name', )
+    search_fields = ('name',)
     inlines = [
         PriceHistoryInline,
         ProductSearchQueryInline,
@@ -334,4 +335,40 @@ class ProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
 class PriceHistoryAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     list_display = ('product', 'price', 'timestamp')
     list_filter = ('product', 'timestamp', MultiHistoryExistsFilter)
-    search_fields = ('product__name', )
+    search_fields = ('product__name',)
+
+
+@admin.register(Vendor)
+class VendorAdmin(EnhancedAdminMixin, admin.ModelAdmin):
+    list_display = ('name', '_ecommerce_site', '_products',)
+    list_filter = ('site',)
+    search_fields = ('name',)
+
+    @admin.display(description='Site', ordering='name')
+    def _ecommerce_site(self, obj):
+        css_mappings = {
+            'DEFAULT': 'success',
+            'DARAZ': 'warning',
+            'BIZBAZAR': 'danger',
+            'AMAZON': 'primary',
+            'SASTODEAL': 'info',
+        }
+
+        css = css_mappings.get(obj.site, 'DEFAULT')
+        return mark_safe(
+            f'<span class="badge bg-{css}">{obj.site}</span>')
+
+    @admin.display(description='Products', ordering='name')
+    def _products(self, obj):
+        count = obj.vendor_products.count()
+        base_url = reverse('admin:scrape_product_changelist')
+        query_param = f'?vendor__iexact={obj.name}'
+        return mark_safe(
+            f'<a href="{base_url}{query_param}">{count}</a>')
+
+
+@admin.register(VendorProduct)
+class VendorProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
+    list_display = ('vendor', 'product',)
+    list_filter = ('vendor', 'product')
+    search_fields = ('vendor__name', 'product__name')

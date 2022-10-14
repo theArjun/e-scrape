@@ -3,13 +3,14 @@ from typing import List
 from django.apps import apps
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from icecream import ic
 from model_utils.models import TimeStampedModel
 
 from ..exceptions import ProductException
 from ._mixins import ScrapeMixin
 from .managers import ProductManager
 from django.utils import timezone
+
+from .vendor import Vendor, VendorProduct
 
 
 class SearchQuery(TimeStampedModel):
@@ -182,3 +183,13 @@ class PriceHistory(models.Model):
 
     def __str__(self):
         return f'{self.price}'
+
+
+__all__ = [
+    'Product',
+    'ProductSearchQuery',
+    'PriceHistory',
+    'SearchQuery',
+    'Vendor',
+    'VendorProduct'
+]

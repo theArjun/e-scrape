@@ -9,7 +9,6 @@ from scrapy.utils.python import to_unicode
 
 from decouple import config
 from fake_useragent import UserAgent
-from scrapy_splash import SplashRequest
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
