@@ -27,9 +27,11 @@
                                          class="ps-2 pt-2">
                                 </div>
                                 <div class="col-9">
-                                    <p class="small fw-bold m-0 m-0">
-                                        {{ daraz_product.product.name }}
-                                    </p>
+                                    <a href="{% url 'admin:scrape_product_change' daraz_product.product.id %}">
+                                        <p class="small fw-bold m-0 m-0">
+                                            {{ daraz_product.product.name }}
+                                        </p>
+                                    </a>
                                     <span class="badge bg-success fw-bold card-text m-0">
                                     Rs. {{ daraz_product.product.price }}
                                 </span>
@@ -66,9 +68,11 @@
                                          class="ps-2 pt-2">
                                 </div>
                                 <div class="col-9">
-                                    <p class="small fw-bold m-0 m-0">
-                                        {{ sastodeal_product.product.name }}
-                                    </p>
+                                    <a href="{% url 'admin:scrape_product_change' sastodeal_product.product.id %}">
+                                        <p class="small fw-bold m-0 m-0">
+                                            {{ sastodeal_product.product.name }}
+                                        </p>
+                                    </a>
                                     <span class="badge bg-success fw-bold card-text m-0">
                                     Rs. {{ sastodeal_product.product.price }}
                                 </span>
@@ -104,9 +108,11 @@
                                          class="ps-2 pt-2">
                                 </div>
                                 <div class="col-9">
-                                    <p class="small fw-bold m-0 m-0">
-                                        {{ bizbazar_product.product.name }}
-                                    </p>
+                                    <a href="{% url 'admin:scrape_product_change' bizbazar_product.product.id %}">
+                                        <p class="small fw-bold m-0 m-0">
+                                            {{ bizbazar_product.product.name }}
+                                        </p>
+                                    </a>
                                     <span class="badge bg-success fw-bold card-text m-0">
                                     Rs. {{ bizbazar_product.product.price }}
                                 </span>
@@ -142,9 +148,11 @@
                                          class="ps-2 pt-2">
                                 </div>
                                 <div class="col-9">
-                                    <p class="small fw-bold m-0 m-0">
-                                        {{ amazon_product.product.name }}
-                                    </p>
+                                    <a href="{% url 'admin:scrape_product_change' amazon_product.product.id %}">
+                                        <p class="small fw-bold m-0 m-0">
+                                            {{ amazon_product.product.name }}
+                                        </p>
+                                    </a>
                                     <span class="badge bg-success fw-bold card-text m-0">
                                     INR {{ amazon_product.product.price }}
                                 </span>

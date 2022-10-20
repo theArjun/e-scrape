@@ -11,9 +11,11 @@
                                  class="ps-2 pt-2">
                         </div>
                         <div class="col-9">
-                            <p class="small fw-bold m-0 m-0">
-                                {{ product.name|truncatechars:25 }}
-                            </p>
+                            <a href="{% url 'admin:scrape_product_change' product.id %}">
+                                <p class="small fw-bold m-0 m-0">
+                                    {{ product.name|truncatechars:25 }}
+                                </p>
+                            </a>
                             <span class="badge bg-success fw-bold card-text m-0">
                                     INR {{ product.price }}
                                 </span>
