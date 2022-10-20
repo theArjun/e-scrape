@@ -9,12 +9,12 @@ User = get_user_model()
 
 def create_superuser():
     with yaspin(text="Create Superuser", color="cyan") as spinner:
-        username = config('DEFAULT_USERNAME', cast=str, default='9817147125')
+        username = config('DEFAULT_USERNAME')
         if not User.objects.filter(username=username).exists():
-            email = 'arjun@bizbazar.com'
+            email = 'superuser@bizbazar.com'
             password = 'pass'
-            first_name = 'Arjun'
-            last_name = 'Adhikari'
+            first_name = 'Super Admin'
+            last_name = 'User'
 
             User.objects.create_superuser(username=username,
                                           email=email,
