@@ -51,7 +51,7 @@ INSTALLED_APPS = [
     'django_extensions',  # https://django-extensions.readthedocs.io/en/latest/
     'import_export',  # https://django-import-export.readthedocs.io/en/latest/
     'django_fsm',
-
+    'fsm_admin',
     # Local apps
     'users',
     'scrape',
@@ -112,7 +112,7 @@ POSTGRES_DB_CONFIG = {
     'PORT': config('PG_DB_PORT', cast=int),
 }
 
-DATABASES = {'default': POSTGRES_DB_CONFIG}
+DATABASES = {'default': SQLITE_DB_CONFIG}
 
 if os.environ.get('GITHUB_WORKFLOW'):
     DATABASES = {'default': SQLITE_DB_CONFIG}

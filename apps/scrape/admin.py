@@ -258,7 +258,7 @@ class ProductAdmin(ExportActionMixin,  EnhancedAdminMixin, admin.ModelAdmin):
 
     readonly_fields = (
         'name',
-        'price',
+        # 'price',
         'link',
         'image_link',
         'vendor',
