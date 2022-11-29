@@ -131,11 +131,12 @@ class ProductSearchView(LoginRequiredMixin, View):
         try:
             if site == 'all':
                 for site in Product.EcommerceSite:
-                    search_product(query, site.lower())
-            if site == 'daraz_plus':
-                search_product('daraz', query, plus=True)
+                    search_product(site.lower(), query)
             else:
-                search_product(site, query)
+                if site == 'daraz_plus':
+                    search_product('daraz', query, plus=True)
+                else:
+                    search_product(site, query)
             return HttpResponseRedirect(reverse_lazy('scrape:product_search') + '?query=' + query)
         except Exception as e:
             logger.error(e)
