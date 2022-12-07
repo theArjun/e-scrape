@@ -8,7 +8,6 @@ from scrapy.loader import ItemLoader
 from scrapy.utils.python import to_unicode
 
 from decouple import config
-from fake_useragent import UserAgent
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
@@ -17,7 +16,6 @@ from core.utils.exceptions import QueryNotProvided
 from core.utils.urls import get_url_param
 from ecommerce.items import DarazProductScraperItem
 
-UA = UserAgent()
 logger = logging.getLogger(__name__)
 
 
@@ -44,10 +42,7 @@ class DarazSpider(scrapy.Spider):
         url = to_unicode(base_url.format(get_url_param(self.query)))
         logger.info('Starting request to %s', url)
         yield scrapy.Request(url=url,
-                             callback=self.parse,
-                             headers={
-                                 'User-Agent': UA.random,
-                             })
+                             callback=self.parse,)
 
     def parse(self, response: HtmlResponse, **kwargs):
 

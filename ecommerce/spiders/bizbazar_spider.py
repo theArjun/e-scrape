@@ -15,8 +15,6 @@ from core.utils.exceptions import QueryNotProvided
 from core.utils.urls import get_url_param
 from ecommerce.items import BizbazarProductScraperItem
 
-UA = UserAgent()
-
 logger = logging.getLogger(__name__)
 
 
@@ -45,7 +43,6 @@ class BizbazarSpider(scrapy.Spider):
         yield scrapy.Request(url=url,
                              callback=self.parse,
                              headers={
-                                 'User-Agent': UA.random,
                              })
 
     def parse(self, response: HtmlResponse, **kwargs):
@@ -72,7 +69,6 @@ class BizbazarSpider(scrapy.Spider):
                                      },
                                      headers={
                                          'Referer': referrer_url,
-                                         'User-Agent': UA.random,
                                      })
             referrer_url = product_url
             yield request
@@ -81,7 +77,7 @@ class BizbazarSpider(scrapy.Spider):
 
         loader: ItemLoader = ItemLoader(item=BizbazarProductScraperItem(),
                                         response=response)
-        loader.add_css('name', 'h1.ut2-pb__title > bdi')
+        loader.add_css('name', 'div.ut2-pb__title > bdi')
         loader.add_css('price', 'span.ty-price')
         loader.add_css(
             'image_link',

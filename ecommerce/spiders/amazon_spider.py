@@ -3,8 +3,6 @@ from scrapy.http.response.html import HtmlResponse
 from scrapy.loader import ItemLoader
 
 from decouple import config
-from fake_useragent import UserAgent
-
 from core.utils.data import (
     ECOMMERCE_SITES,
     Site,
@@ -12,9 +10,6 @@ from core.utils.data import (
 from core.utils.exceptions import QueryNotProvided
 from core.utils.urls import get_url_param
 from ecommerce.items import AmazonProductScraperItem
-
-
-UA = UserAgent()
 
 
 class AmazonSpider(scrapy.Spider):
@@ -35,10 +30,7 @@ class AmazonSpider(scrapy.Spider):
 
         url = base_url.format(get_url_param(self.query))
         yield scrapy.Request(url=url,
-                             callback=self.parse,
-                             headers={
-                                 'User-Agent': UA.random,
-                             })
+                             callback=self.parse,)
 
     def parse(self, response: HtmlResponse, **kwargs):
 
@@ -59,7 +51,6 @@ class AmazonSpider(scrapy.Spider):
                                           },
                                           headers={
                                               'Referer': referrer_url,
-                                              'User-Agent': UA.random,
                                           })
                 referrer_url = link.get()
                 yield request

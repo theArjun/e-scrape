@@ -3,7 +3,6 @@ from scrapy.http import HtmlResponse
 from scrapy.loader import ItemLoader
 
 from decouple import config
-from fake_useragent import UserAgent
 from icecream import ic
 
 from core.utils.data import (
@@ -14,7 +13,6 @@ from core.utils.exceptions import QueryNotProvided
 from core.utils.urls import get_url_param
 from ecommerce.items import SastoDealProductScraperItem
 
-UA = UserAgent()
 
 
 class SastodealSpider(scrapy.Spider):
@@ -35,9 +33,7 @@ class SastodealSpider(scrapy.Spider):
         url = base_url.format(get_url_param(self.query))
         yield scrapy.Request(url=url,
                              callback=self.parse,
-                             headers={
-                                 'User-Agent': UA.random,
-                             })
+                             headers={})
 
     def parse(self, response: HtmlResponse, **kwargs):
 
@@ -75,7 +71,6 @@ class SastodealSpider(scrapy.Spider):
                     'product_image_link': product_image_link,
                 },
                 headers={
-                    'User-Agent': UA.random,
                     'referrer_url': referrer_url,
                 })
             referrer_url = product_url
