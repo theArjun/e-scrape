@@ -77,7 +77,7 @@ class BizbazarSpider(scrapy.Spider):
 
         loader: ItemLoader = ItemLoader(item=BizbazarProductScraperItem(),
                                         response=response)
-        loader.add_css('name', 'div.ut2-pb__title > bdi')
+        loader.add_css('name', 'div.ut2-pb__title > h1 > bdi')
         loader.add_css('price', 'span.ty-price')
         loader.add_css(
             'image_link',
