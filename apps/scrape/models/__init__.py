@@ -4,6 +4,7 @@ from django.apps import apps
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
+from django.urls import reverse
 
 from ..exceptions import ProductException
 from ._mixins import ScrapeMixin
@@ -184,6 +185,25 @@ class PriceHistory(models.Model):
     def __str__(self):
         return f'{self.price}'
 
+class MatchedProduct(models.Model):
+    product_one = models.ForeignKey('scrape.Product',
+                                on_delete=models.CASCADE,
+                                related_name='matched_product_one',
+                                related_query_name='matched_product_one')
+    product_two = models.ForeignKey('scrape.Product',
+                                on_delete=models.CASCADE,
+                                related_name='matched_product_two',
+                                related_query_name='matched_product_two')
+    created_on = models.DateTimeField(auto_now_add=True)
+
+    def get_absolute_url(self):
+        return reverse('matched_product_detail', args=[self.slug])
+
+    def save(self, *args, **kwargs):
+        super(MatchedProduct, self).save(*args, **kwargs)
+    
+#     #  class Meta:
+#     #     ordering = ['created_on']
 
 __all__ = [
     'Product',
@@ -191,5 +211,6 @@ __all__ = [
     'PriceHistory',
     'SearchQuery',
     'Vendor',
-    'VendorProduct'
+    'VendorProduct',
+    'MatchedProduct'
 ]
