@@ -35,7 +35,7 @@ class SearchQuery(TimeStampedModel):
         for other_query in other_queries:
             product_search_queries: List[
                 ProductSearchQueryModel] = ProductSearchQueryModel.objects.filter(
-                    search_query=other_query)
+                search_query=other_query)
             for product_search_query in product_search_queries:
                 product_search_query.search_query = self
                 product_search_query.save()
@@ -44,7 +44,6 @@ class SearchQuery(TimeStampedModel):
 
 
 class Product(ScrapeMixin, TimeStampedModel):
-
     class ProductStatus(models.TextChoices):
         ACTIVE = 'ACTIVE', _('Active')
         INACTIVE = 'INACTIVE', _('Inactive')
@@ -185,32 +184,49 @@ class PriceHistory(models.Model):
     def __str__(self):
         return f'{self.price}'
 
+
 class MatchedProduct(models.Model):
-    product_one = models.ForeignKey('scrape.Product',
-                                on_delete=models.CASCADE,
-                                related_name='matched_product_one',
-                                related_query_name='matched_product_one')
-    product_two = models.ForeignKey('scrape.Product',
-                                on_delete=models.CASCADE,
-                                related_name='matched_product_two',
-                                related_query_name='matched_product_two')
-    created_on = models.DateTimeField(auto_now_add=True)
+    daraz_product = models.ForeignKey('scrape.Product',
+                                      on_delete=models.SET_NULL,
+                                      related_name='daraz_matched_products',
+                                      related_query_name='daraz_matched_products',
+                                      null=True, blank=True)
+    bizbazar_product = models.ForeignKey('scrape.Product',
+                                         on_delete=models.SET_NULL,
+                                         related_name='bizbazar_matched_products',
+                                         related_query_name='bizbazar_matched_products',
+                                         null=True, blank=True)
+    sastodeal_product = models.ForeignKey('scrape.Product',
+                                          on_delete=models.SET_NULL,
+                                          related_name='sastodeal_matched_products',
+                                          related_query_name='sastodeal_matched_products',
+                                          null=True, blank=True)
+    amazon_product = models.ForeignKey('scrape.Product',
+                                       on_delete=models.SET_NULL,
+                                       related_name='amazon_matched_products',
+                                       related_query_name='amazon_matched_products',
+                                       null=True, blank=True)
 
-    def get_absolute_url(self):
-        return reverse('matched_product_detail', args=[self.slug])
+    def __str__(self):
+        return f'{self.daraz_product} - {self.bizbazar_product} - {self.sastodeal_product} - {self.amazon_product}'
 
-    def save(self, *args, **kwargs):
-        super(MatchedProduct, self).save(*args, **kwargs)
-    
-#     #  class Meta:
-#     #     ordering = ['created_on']
+    class Meta:
+        verbose_name = _('Matched Product')
+        verbose_name_plural = _('Matched Products')
 
-__all__ = [
-    'Product',
-    'ProductSearchQuery',
-    'PriceHistory',
-    'SearchQuery',
-    'Vendor',
-    'VendorProduct',
-    'MatchedProduct'
-]
+    def clean(self):
+        super().clean()
+        # Any two of the products are required.
+        if not any([self.daraz_product, self.bizbazar_product, self.sastodeal_product, self.amazon_product]):
+            raise MatchedProductException('At least two products are required.')
+
+
+    __all__ = [
+        'Product',
+        'ProductSearchQuery',
+        'PriceHistory',
+        'SearchQuery',
+        'Vendor',
+        'VendorProduct',
+        'MatchedProduct'
+    ]

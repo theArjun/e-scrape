@@ -4,3 +4,6 @@ class ProductException(Exception):
 
 class ProductAlreadyExists(ProductException):
     pass
+
+class MatchedProductException(ProductException):
+    pass
