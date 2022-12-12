@@ -87,6 +87,13 @@ BATON = {
                     'label': 'Price History',
                     'icon': 'fas fa-history',
                 },
+                {
+                    'type': 'model',
+                    'app': 'scrape',
+                    'name': 'matchedproduct',
+                    'label': 'Matched Product',
+                    'icon': 'fas fa-boxes',
+                },
             ]
         },
         {
