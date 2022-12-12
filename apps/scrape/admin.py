@@ -9,14 +9,15 @@ from import_export.admin import ImportMixin, ExportActionMixin
 from import_export.formats import base_formats
 
 from core.utils.admin import EnhancedAdminMixin
-from .admin_actions import search_across_daraz, search_across_sastodeal, search_across_amazon, search_across_bizbazar, merge_selected
+from .admin_actions import search_across_daraz, search_across_sastodeal, search_across_amazon, search_across_bizbazar, \
+    merge_selected
 from .admin_filters import MultiHistoryExistsFilter
 from .models import (
     PriceHistory,
     Product,
     ProductSearchQuery,
     SearchQuery,
-    Vendor, VendorProduct
+    Vendor, VendorProduct, MatchedProduct
 )
 from .resources import SearchQueryResource, ProductResource
 from .views import ChartView
@@ -175,7 +176,7 @@ class PriceHistoryInline(admin.TabularInline):
 
 
 @admin.register(Product)
-class ProductAdmin(ExportActionMixin,  EnhancedAdminMixin, admin.ModelAdmin):
+class ProductAdmin(ExportActionMixin, EnhancedAdminMixin, admin.ModelAdmin):
     list_display = (
         '_unique_id',
         'name',
@@ -386,3 +387,10 @@ class VendorProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
     list_filter = ('vendor',)
     search_fields = ('vendor__name', 'product__name')
     readonly_fields = ('vendor', 'product',)
+
+
+@admin.register(MatchedProduct)
+class MatchedProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
+    list_display = ('daraz_product', 'bizbazar_product', 'sastodeal_product', 'amazon_product',)
+    list_filter = ('daraz_product', 'bizbazar_product', 'sastodeal_product', 'amazon_product',)
+    search_fields = ('daraz_product__name', 'bizbazar_product__name', 'sastodeal_product__name', 'amazon_product__name')
