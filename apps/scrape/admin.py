@@ -391,6 +391,6 @@ class VendorProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
 
 @admin.register(MatchedProduct)
 class MatchedProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
-    list_display = ('daraz_product', 'bizbazar_product', 'sastodeal_product', 'amazon_product',)
-    list_filter = ('daraz_product', 'bizbazar_product', 'sastodeal_product', 'amazon_product',)
-    search_fields = ('daraz_product__name', 'bizbazar_product__name', 'sastodeal_product__name', 'amazon_product__name')
+    list_display = ('product_one', 'product_two')
+    list_filter = ('product_one', 'product_two')
+    search_fields = ('one_product__name', 'two_product__name')

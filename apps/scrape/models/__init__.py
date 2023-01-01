@@ -63,6 +63,7 @@ class Product(ScrapeMixin, TimeStampedModel):
     link = models.TextField(verbose_name=_('Link'))
     image_link = models.CharField(_('Image Link'), null=True, blank=True, max_length=500)
     vendor = models.TextField(verbose_name=_('Vendor'))
+    brand = models.TextField(verbose_name=_('Brand'), null=True)
     description = models.TextField(verbose_name=_('Description'), null=True, blank=True)
     ecommerce_site = models.CharField(max_length=10,
                                       choices=EcommerceSite.choices,
@@ -186,29 +187,21 @@ class PriceHistory(models.Model):
 
 
 class MatchedProduct(models.Model):
-    daraz_product = models.ForeignKey('scrape.Product',
+    product_one = models.ForeignKey('scrape.Product',
                                       on_delete=models.SET_NULL,
-                                      related_name='daraz_matched_products',
-                                      related_query_name='daraz_matched_products',
+                                      related_name='one_matched_products',
+                                      related_query_name='one_matched_products',
                                       null=True, blank=True)
-    bizbazar_product = models.ForeignKey('scrape.Product',
+    product_two = models.ForeignKey('scrape.Product',
                                          on_delete=models.SET_NULL,
-                                         related_name='bizbazar_matched_products',
-                                         related_query_name='bizbazar_matched_products',
+                                         related_name='two_matched_products',
+                                         related_query_name='two_matched_products',
                                          null=True, blank=True)
-    sastodeal_product = models.ForeignKey('scrape.Product',
-                                          on_delete=models.SET_NULL,
-                                          related_name='sastodeal_matched_products',
-                                          related_query_name='sastodeal_matched_products',
-                                          null=True, blank=True)
-    amazon_product = models.ForeignKey('scrape.Product',
-                                       on_delete=models.SET_NULL,
-                                       related_name='amazon_matched_products',
-                                       related_query_name='amazon_matched_products',
-                                       null=True, blank=True)
+    is_vendor_match = models.BooleanField(verbose_name=_('VendorMatch'), null=True)
+    is_brand_match = models.BooleanField(verbose_name=_('BrandMatch'), null=True)
 
     def __str__(self):
-        return f'{self.daraz_product} - {self.bizbazar_product} - {self.sastodeal_product} - {self.amazon_product}'
+        return f'{self.product_one} - {self.product_two}'
 
     class Meta:
         verbose_name = _('Matched Product')
@@ -217,7 +210,7 @@ class MatchedProduct(models.Model):
     def clean(self):
         super().clean()
         # Any two of the products are required.
-        if not any([self.daraz_product, self.bizbazar_product, self.sastodeal_product, self.amazon_product]):
+        if not any([self.product_one, self.product_two]):
             raise MatchedProductException('At least two products are required.')
 
 

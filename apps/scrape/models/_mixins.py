@@ -4,23 +4,29 @@ from ..exceptions import ProductException
 class ScrapeMixin:
 
     @classmethod
-    def already_exists(cls, asin=None, sku=None, code=None):
+    def already_exists(cls, asin=None, sku=None, code=None, name=None):
         if asin:
             return cls.objects.filter(asin=asin).exists()
         elif sku:
             return cls.objects.filter(sku=sku).exists()
         elif code:
             return cls.objects.filter(code=code).exists()
+        elif name:
+            return cls.objects.filter(name=name).exists()
         return False
 
     @classmethod
-    def get_product(cls, asin=None, sku=None, code=None):
+    def get_product(cls, asin=None, sku=None, code=None, name=None):
         if asin:
             return cls.objects.filter(asin=asin).first()
         elif sku:
             return cls.objects.filter(sku=sku).first()
         elif code:
             return cls.objects.filter(code=code).first()
+        elif name:
+            return cls.objects.filter(name=name).first()
+        elif id:
+            return cls.objects.filter(id=id).first()
         return None
 
     @classmethod

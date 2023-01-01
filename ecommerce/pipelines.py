@@ -13,7 +13,9 @@ from scrape.models import (
     Product,
     ProductSearchQuery,
     SearchQuery,
-    VendorProduct, Vendor
+    VendorProduct, 
+    Vendor,
+    MatchedProduct
 )
 
 
@@ -61,6 +63,25 @@ def update_search_query_last_scraped_at(query):
         search_query.last_scraped_at = timezone.now()
         search_query.save()
 
+def match_product(id):
+    product: Product = Product.get_product(id=id)
+    # Getting all products which have similar name
+    products = Product.objects.filter(name__unaccent__icontains = product.name)
+    products = products.exclude(id = product.id)
+    if products != []:
+        for pro in products:
+            mat_pro1 = MatchedProduct.objects.filter(product_one_id = product.id)
+            mat_pro1 = mat_pro1.filter(product_two_id = pro.id)
+            mat_pro2 = MatchedProduct.objects.filter(product_one_id = pro.id)
+            mat_pro2 = mat_pro2.filter(product_two_id = product.id)
+            # if product.brand.lower() == pro.brand.lower():
+            #     brand_match = True
+            
+            # if product.vendor.lower() == pro.vendor.lower():
+            #     vendor_match = True
+            if mat_pro1.count() == 0 and mat_pro2.count() == 0:
+                MatchedProduct.objects.create(product_one = product, product_two = pro)
+
 
 class AmazonPipeline:
 
@@ -87,6 +108,10 @@ class AmazonPipeline:
                 product = item.save()
                 link_to_search_query(product, query, search_index)
                 link_to_vendor(product, Vendor.EcommerceSite.AMAZON)
+
+            # Calling match product function
+            match_product(product.id)
+            
         return item
 
 
@@ -114,6 +139,9 @@ class BizbazarPipeline:
                 product = item.save()
                 link_to_search_query(product, query, search_index)
                 link_to_vendor(product, Vendor.EcommerceSite.BIZBAZAR)
+
+             # Calling match product function
+            match_product(product.id)
         return item
 
 
@@ -141,6 +169,9 @@ class DarazPipeline:
                 product = item.save()
                 link_to_search_query(product, query, search_index)
                 link_to_vendor(product, Vendor.EcommerceSite.DARAZ)
+
+             # Calling match product function
+            match_product(product.id)
         return item
 
 
@@ -168,4 +199,7 @@ class SastodealPipeline:
                 product = item.save()
                 link_to_search_query(product, query, search_index)
                 link_to_vendor(product, Vendor.EcommerceSite.SASTODEAL)
+
+             # Calling match product function
+            match_product(product.id)
         return item

@@ -75,6 +75,7 @@ class AmazonSpider(scrapy.Spider):
         loader.add_css('image_link', 'div#imgTagWrapperId img::attr(src)')
         loader.add_css('asin', 'input#ASIN::attr(value)')
         loader.add_css('vendor', 'a#bylineInfo::text')
+        loader.add_css('brand', 'div.a-spacing-none > a#bylineInfo::text')
         loader.add_value('search_index', response.meta.get('index'))
         loader.add_value('search_query', self.query)
         yield loader.load_item()

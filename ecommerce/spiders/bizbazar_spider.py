@@ -77,7 +77,7 @@ class BizbazarSpider(scrapy.Spider):
 
         loader: ItemLoader = ItemLoader(item=BizbazarProductScraperItem(),
                                         response=response)
-        loader.add_css('name', 'div.ut2-pb__title > h1 > bdi')
+        loader.add_css('name', 'h1.ut2-pb__title > bdi')
         loader.add_css('price', 'span.ty-price')
         loader.add_css(
             'image_link',
@@ -92,6 +92,7 @@ class BizbazarSpider(scrapy.Spider):
         loader.add_css('meta_title', 'meta[name="title"]::attr(content)')
         loader.add_css('code', 'div.ut2-pb__sku')
         loader.add_css('vendor', 'div.ut2-vendor-block__name > a::text')
+        loader.add_css('brand', 'span.ty-control-group > span > em::text')
         loader.add_value('search_query', self.query)
         if search_index := response.meta.get('index'):
             loader.add_value('search_index', search_index)

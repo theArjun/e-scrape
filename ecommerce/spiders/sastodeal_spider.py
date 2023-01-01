@@ -101,6 +101,7 @@ class SastodealSpider(scrapy.Spider):
                        'meta[name="description"]::attr(content)')
         loader.add_css('meta_keywords', 'meta[name="keywords"]::attr(content)')
         loader.add_css('vendor', '#profileconnect::text')
+        loader.add_css('brand', 'span[data-th="Brand"]::text')
         loader.add_css('rating', '#product-overall-rating-summary::text')
         loader.add_xpath('rating_count',
                          '//span[@itemprop="reviewCount"]/text()')
