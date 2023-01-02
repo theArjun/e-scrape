@@ -164,6 +164,7 @@ class DarazSpider(scrapy.Spider):
             loader.add_css('meta_title', 'meta[name="title"]::attr(content)')
             loader.add_value('sku', product_sku)
             loader.add_value('vendor', vendor)
+            loader.add_value('brand', 'div.pdp-product-brand > a.pdp-product-brand__brand-link::text')
             loader.add_value('data', data)
 
             loader.add_value('search_index', response.meta.get('index'))

@@ -16,7 +16,7 @@ class ScrapeMixin:
         return False
 
     @classmethod
-    def get_product(cls, asin=None, sku=None, code=None, name=None):
+    def get_product(cls, asin=None, sku=None, code=None, name=None, id=None):
         if asin:
             return cls.objects.filter(asin=asin).first()
         elif sku:

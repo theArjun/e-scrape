@@ -64,24 +64,45 @@ def update_search_query_last_scraped_at(query):
         search_query.save()
 
 def match_product(id):
+    vendor_match = False
+    brand_match = False
     product: Product = Product.get_product(id=id)
     # Getting all products which have similar name
-    products = Product.objects.filter(name__unaccent__icontains = product.name)
+    products = Product.objects.filter(name = product.name)
     products = products.exclude(id = product.id)
+
+    # Getting product brand
+    brand1 = getBrandName(product.brand, product.ecommerce_site)
     if products != []:
         for pro in products:
             mat_pro1 = MatchedProduct.objects.filter(product_one_id = product.id)
             mat_pro1 = mat_pro1.filter(product_two_id = pro.id)
             mat_pro2 = MatchedProduct.objects.filter(product_one_id = pro.id)
             mat_pro2 = mat_pro2.filter(product_two_id = product.id)
-            # if product.brand.lower() == pro.brand.lower():
-            #     brand_match = True
+            brand2 = getBrandName(pro.brand, pro.ecommerce_site)
+            if brand1.lower() == brand2.lower():
+                brand_match = True
             
-            # if product.vendor.lower() == pro.vendor.lower():
-            #     vendor_match = True
+            if product.vendor.lower() == pro.vendor.lower():
+                vendor_match = True
             if mat_pro1.count() == 0 and mat_pro2.count() == 0:
-                MatchedProduct.objects.create(product_one = product, product_two = pro)
+                MatchedProduct.objects.create(product_one = product, product_two = pro, is_brand_match = brand_match, is_vendor_match = vendor_match)
 
+def getBrandName(brand, site):
+    brand_last = ''
+    if brand != None:
+        if site == 'BIZBAZAR':
+            brand1 = brand.split(',')
+            brand_last = brand1[1].replace("]","")
+            brand_last = brand_last.replace("'","")
+        elif site == 'SASTODEAL':
+            brand1 = brand.split("'")
+            brand_last = brand1[1]
+        elif site == 'AMAZON':
+            brand1 = brand.split("'")
+            brand_last = brand1[1]
+        
+    return brand_last
 
 class AmazonPipeline:
 
