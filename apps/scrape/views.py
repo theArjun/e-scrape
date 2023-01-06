@@ -13,11 +13,13 @@ from django.views import View
 from icecream import ic
 
 from .forms import ProductQueryForm
+from .forms import MatchedProductForm
 from .models import (
     PriceHistory,
     Product,
     ProductSearchQuery,
     SearchQuery,
+    MatchedProduct,
 )
 from .logics import search_product
 
@@ -141,3 +143,16 @@ class ProductSearchView(LoginRequiredMixin, View):
         except Exception as e:
             logger.error(e)
             return render(request, self.template, context)
+
+class MatchedProductView(LoginRequiredMixin, View):
+    form = MatchedProductForm
+    template = 'scrape/matched_product.html'
+
+    def get(self, request, id):
+        form = self.form()
+        context = {
+            'form': form,
+        }
+        context['id'] = id
+        context['product'] = MatchedProduct.objects.filter(id = id).first()
+        return render(request, self.template, context)

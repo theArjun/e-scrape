@@ -90,8 +90,8 @@ BATON = {
                 {
                     'type': 'model',
                     'app': 'scrape',
-                    'name': 'matchedproduct',
-                    'label': 'Matched Product',
+                    'name': 'match',
+                    'label': 'Match',
                     'icon': 'fas fa-boxes',
                 },
             ]

@@ -17,7 +17,7 @@ from .models import (
     Product,
     ProductSearchQuery,
     SearchQuery,
-    Vendor, VendorProduct, MatchedProduct
+    Vendor, VendorProduct, MatchedProduct, Match
 )
 from .resources import SearchQueryResource, ProductResource
 from .views import ChartView
@@ -391,6 +391,12 @@ class VendorProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
 
 @admin.register(MatchedProduct)
 class MatchedProductAdmin(EnhancedAdminMixin, admin.ModelAdmin):
-    list_display = ('product_one', 'product_two')
+    list_display = ('product_one', 'product_two','is_vendor_match','is_brand_match')
     list_filter = ('product_one', 'product_two')
     search_fields = ('one_product__name', 'two_product__name')
+
+@admin.register(Match)
+class MatchAdmin(EnhancedAdminMixin, admin.ModelAdmin):
+    list_display = ('name', 'timestamp')
+    list_filter = ('name', 'timestamp')
+    search_fields = ('name', 'timestamp')

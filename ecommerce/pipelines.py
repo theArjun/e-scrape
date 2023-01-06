@@ -80,7 +80,7 @@ def match_product(id):
             mat_pro2 = MatchedProduct.objects.filter(product_one_id = pro.id)
             mat_pro2 = mat_pro2.filter(product_two_id = product.id)
             brand2 = getBrandName(pro.brand, pro.ecommerce_site)
-            if brand1.lower() == brand2.lower():
+            if ((brand1 != '' and brand2 != '') and (brand1.lower() == brand2.lower())):
                 brand_match = True
             
             if product.vendor.lower() == pro.vendor.lower():
@@ -101,7 +101,6 @@ def getBrandName(brand, site):
         elif site == 'AMAZON':
             brand1 = brand.split("'")
             brand_last = brand1[1]
-        
     return brand_last
 
 class AmazonPipeline:

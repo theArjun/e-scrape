@@ -185,6 +185,19 @@ class PriceHistory(models.Model):
     def __str__(self):
         return f'{self.price}'
 
+class Match(models.Model):
+    name = models.CharField(max_length=255, verbose_name=_('Name'))
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+class Meta:
+        verbose_name = _('Match')
+        verbose_name_plural = _('Matches')
+
+# def clean(self):
+#         super().clean()
+        # Any two of the products are required.
+        # if not any([self.name]):
+        #     raise MatchException('Product name is required.')
 
 class MatchedProduct(models.Model):
     product_one = models.ForeignKey('scrape.Product',
@@ -197,11 +210,16 @@ class MatchedProduct(models.Model):
                                          related_name='two_matched_products',
                                          related_query_name='two_matched_products',
                                          null=True, blank=True)
+    match = models.ForeignKey('scrape.Match',
+                                 on_delete=models.SET_NULL,
+                                         related_name='match',
+                                         related_query_name='match',
+                                         null=True, blank=True)
     is_vendor_match = models.BooleanField(verbose_name=_('VendorMatch'), null=True)
     is_brand_match = models.BooleanField(verbose_name=_('BrandMatch'), null=True)
 
-    def __str__(self):
-        return f'{self.product_one} - {self.product_two}'
+    # def __str__(self):
+    #     return f'{self.product_one}'
 
     class Meta:
         verbose_name = _('Matched Product')
@@ -221,5 +239,6 @@ class MatchedProduct(models.Model):
         'SearchQuery',
         'Vendor',
         'VendorProduct',
-        'MatchedProduct'
+        'Match',
+        'MatchedProduct',
     ]

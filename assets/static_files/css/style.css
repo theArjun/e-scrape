@@ -36,3 +36,11 @@
     transform: rotate(360deg);
   }
 }
+
+.match-product-card {
+  margin: 1rem
+}
+
+.match-row{
+  flex-wrap: nowrap;
+}
