@@ -15,6 +15,7 @@ from scrape.models import (
     SearchQuery,
     VendorProduct, 
     Vendor,
+    Match,
     MatchedProduct
 )
 
@@ -86,7 +87,11 @@ def match_product(id):
             if product.vendor.lower() == pro.vendor.lower():
                 vendor_match = True
             if mat_pro1.count() == 0 and mat_pro2.count() == 0:
-                MatchedProduct.objects.create(product_one = product, product_two = pro, is_brand_match = brand_match, is_vendor_match = vendor_match)
+                match = Match.objects.filter(name = pro.name).first()
+                if match == None:
+                    match = Match.objects.create(name = pro.name)
+                    # print (match.id)
+                MatchedProduct.objects.create(product_one = product, product_two = pro, match = match, is_brand_match = brand_match, is_vendor_match = vendor_match)
 
 def getBrandName(brand, site):
     brand_last = ''
