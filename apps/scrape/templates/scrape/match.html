@@ -1,0 +1,30 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block branding %}
+    <a href="{% url 'admin:index' %}">
+        <h1 id="site-name">{% trans 'E-Scrape' %}</h1>
+    </a>
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+        }
+    </style>
+
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <h1 class="fw-bold display-5">{{ match.name }}</h1>
+    <div class="d-flex mt-5">
+
+       {% include 'scrape/matched_product.html' %}
+
+    </div>
+</div>
+{% endblock content %}

@@ -1,76 +1,87 @@
-{% extends "admin/index.html" %}
-{% load i18n static %}
+{% load static %}
 
-{% block branding %}
-    <a href="{% url 'admin:index' %}">
-        <h1 id="site-name">{% trans 'E-Scrape' %}</h1>
-    </a>
+<style>
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+</style>
 
-    <style>
-        * {
-            font-family: 'Inter', sans-serif;
-        }
+<!-- <div class="row  match-row"> -->
 
-        body {
-            background-color: #f5f5f5;
-        }
-    </style>
-
-{% endblock %}
-
-{% block content %}
-<div class="container-fluid py-5">
-    <h1 class="fw-bold display-5">Matched Product</h1>
-    <div class="d-flex mt-5 match-row">
-
-        <div class="card rounded shadow match-product-card mt-2 p-2 col-5">
-            <div class="row">
-                <div class="col-3">
-                    <img src="{{ product.product_one.image_link }}"
-                         alt="daraz" width="100%"
-                         class="ps-2 pt-2">
-                </div>
-                <div class="col-9">            
-                        <p class="small fw-bold m-0 m-0">
-                            {{ product.product_one.name }}
-                        </p>
-                        Price:
-                        <!-- <span class="badge bg-success fw-bold card-text m-0"> -->
-                    Rs. {{ product.product_one.price }}
-                <!-- </span> -->
-                    <br/>
-                    <small class="text-muted text-right">
-                        <i class="fas fa-user"></i>
-                        {{ product.product_one.vendor }}
-                    </small>
-                </div>
-            </div>
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>S.N.</th>
+            <th>Image</th>
+            <th>Site</th>
+            <th>Price</th>
+            <th>Vendor</th>
+            <th>Brand</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for product in products %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><img src="{{ product.image_link }}"
+                    alt="daraz"
+                    class="ps-2 pt-2 product-image"></td>
+                <td>
+                    {% if product.ecommerce_site == 'DARAZ' %}
+                    <span class="badge bg-warning fw-bold card-text m-0">
+                    {% elif product.ecommerce_site == 'BIZBAZAR' %}
+                    <span class="badge bg-danger fw-bold card-text m-0">
+                    {% elif product.ecommerce_site == 'AMAZON' %}
+                    <span class="badge bg-info fw-bold card-text m-0">
+                    {% else %}
+                    <span class="badge bg-primary fw-bold card-text m-0">
+                        {% endif %}
+                    {{ product.ecommerce_site }}</span></td>
+                <td>{{ product.price }}</td>
+                <td>{{ product.vendor }}</td>
+                <td>{{ product.brand }}</td>
+                <td>
+                    <button class="btn btn-success"><i class="fas fa-check"></i></button>
+                    <button class="btn btn-danger">X</button>
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<!-- <div class="col-4 match-product-card">
+<div class="card rounded shadow mt-2 p-2">
+    <div class="row">
+        <div class="col-3">
+            <img src="{{ product.image_link }}"
+                 alt="daraz" width="100%"
+                 class="ps-2 pt-2">
         </div>
-
-        <div class="card rounded shadow match-product-card mt-2 p-2 col-5">
-            <div class="row">
-                <div class="col-3">
-                    <img src="{{ product.product_two.image_link }}"
-                         alt="daraz" width="100%"
-                         class="ps-2 pt-2">
-                </div>
-                <div class="col-9">            
-                        <p class="small fw-bold m-0 m-0">
-                            {{ product.product_two.name }}
-                        </p>
-                        Price:  
-                        <!-- <span class="badge bg-success fw-bold card-text m-0"> -->
-                    Rs. {{ product.product_two.price }}
-                <!-- </span> -->
-                    <br/>
-                    <small class="text-muted text-right">
-                        <i class="fas fa-user"></i>
-                        {{ product.product_two.vendor }}
-                    </small>
-                </div>
-            </div>
+        <div class="col-9">            
+                <p class="small fw-bold m-0 m-0">
+                    {{ product.name }}
+                </p>
+                <span class="badge bg-success fw-bold card-text m-0">
+                    {{ product.ecommerce_site }}
+        </span>
+            <br/>
+            <small class="text-muted text-right">
+                Price: 
+                Rs. {{ product.price }}
+            </small>
+            <br/>
+            <small class="text-muted text-right">
+                Vendor: 
+                {{ product.vendor }}
+            </small>
+            <br/>
+            <small class="text-muted text-right">
+                Brand: 
+                {{ product.brand }}
+            </small>
         </div>
-
     </div>
 </div>
-{% endblock content %}
+</div> -->
+<!-- </div> -->
+

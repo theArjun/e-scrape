@@ -1,4 +1,6 @@
 import logging
+# import sys     
+# print(sys.setrecursionlimit(10000))
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models.functions import TruncDay
@@ -13,12 +15,13 @@ from django.views import View
 from icecream import ic
 
 from .forms import ProductQueryForm
-from .forms import MatchedProductForm
+from .forms import MatchForm
 from .models import (
     PriceHistory,
     Product,
     ProductSearchQuery,
     SearchQuery,
+    Match,
     MatchedProduct,
 )
 from .logics import search_product
@@ -144,9 +147,9 @@ class ProductSearchView(LoginRequiredMixin, View):
             logger.error(e)
             return render(request, self.template, context)
 
-class MatchedProductView(LoginRequiredMixin, View):
-    form = MatchedProductForm
-    template = 'scrape/matched_product.html'
+class MatchView(LoginRequiredMixin, View):
+    form = MatchForm
+    template = 'scrape/match.html'
 
     def get(self, request, id):
         form = self.form()
@@ -154,5 +157,15 @@ class MatchedProductView(LoginRequiredMixin, View):
             'form': form,
         }
         context['id'] = id
-        context['product'] = MatchedProduct.objects.filter(id = id).first()
+        products = []
+        match = Match.objects.filter(id = id).first()
+        matched_products = MatchedProduct.objects.filter(match = match)
+        for x in range(len(matched_products)):
+            if (matched_products[x].product_one in products) != True:
+                products.append(matched_products[x].product_one)
+            if (matched_products[x].product_two in products) != True:
+                products.append(matched_products[x].product_two)
+        context['match'] = match
+        context['products'] = products
+        context['i'] = 1
         return render(request, self.template, context)

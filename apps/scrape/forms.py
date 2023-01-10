@@ -30,7 +30,7 @@ class ProductQueryForm(forms.Form):
         else:
             raise forms.ValidationError('Please select a site')
 
-class MatchedProductForm(forms.Form):
+class MatchForm(forms.Form):
     query = forms.CharField(label='Search', max_length=150)
     site = forms.CharField(label='Site',
                            max_length=100,

@@ -38,9 +38,16 @@
 }
 
 .match-product-card {
-  margin: 1rem
+  padding: 3px
 }
 
 .match-row{
   flex-wrap: nowrap;
+  padding: 0.7rem;
+}
+
+.product-image{
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
 }
