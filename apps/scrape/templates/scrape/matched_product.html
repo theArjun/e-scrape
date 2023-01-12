@@ -7,7 +7,15 @@
 </style>
 
 <!-- <div class="row  match-row"> -->
-
+<form action="" method="POST" id="match" name="match">
+    {% csrf_token %}
+    <div class="match-form">
+        {{ form.product_id }}
+        {{ form.match_id }}
+    </div>
+    <!-- <input type="hidden" id="product_id" form="match" value="">
+    <input type="hidden" id="match_id" form="match" value="{{ match.id }}"> -->
+</form>
 <table class="table table-hover">
     <thead>
         <tr>
@@ -42,8 +50,8 @@
                 <td>{{ product.vendor }}</td>
                 <td>{{ product.brand }}</td>
                 <td>
-                    <button class="btn btn-success"><i class="fas fa-check"></i></button>
-                    <button class="btn btn-danger">X</button>
+                    <!-- <button class="btn btn-success"><i class="fas fa-check"></i></button> -->
+                    <button class="btn btn-danger" onclick="return unmatch('{{ product.id }}', '{{ match.id }}')">X</button>
                 </td>
             </tr>
         {% endfor %}
@@ -85,3 +93,13 @@
 </div> -->
 <!-- </div> -->
 
+<script>
+    function unmatch(product_id, match_id) {
+        document.getElementById("id_product_id").value = product_id;
+        document.getElementById("id_match_id").value = match_id;
+        // console.log(document.getElementById("product_id").value)
+        // console.log(document.getElementById("match_id").value)
+       
+        document.forms["match"].submit();
+    }
+</script>

@@ -217,6 +217,7 @@ class MatchedProduct(models.Model):
                                          null=True, blank=True)
     is_vendor_match = models.BooleanField(verbose_name=_('VendorMatch'), null=True)
     is_brand_match = models.BooleanField(verbose_name=_('BrandMatch'), null=True)
+    is_match = models.BooleanField(verbose_name=_('Match'), null=True)
 
     # def __str__(self):
     #     return f'{self.product_one}'

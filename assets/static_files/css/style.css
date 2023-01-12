@@ -51,3 +51,7 @@
   height: 100px;
   object-fit: cover;
 }
+
+.match-form{
+  display: none;
+}

@@ -91,7 +91,7 @@ def match_product(id):
                 if match == None:
                     match = Match.objects.create(name = pro.name)
                     # print (match.id)
-                MatchedProduct.objects.create(product_one = product, product_two = pro, match = match, is_brand_match = brand_match, is_vendor_match = vendor_match)
+                MatchedProduct.objects.create(product_one = product, product_two = pro, match = match, is_brand_match = brand_match, is_vendor_match = vendor_match, is_match = True)
 
 def getBrandName(brand, site):
     brand_last = ''

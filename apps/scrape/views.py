@@ -25,6 +25,7 @@ from .models import (
     MatchedProduct,
 )
 from .logics import search_product
+from ecommerce import pipelines
 
 logger = logging.getLogger(__name__)
 
@@ -160,12 +161,43 @@ class MatchView(LoginRequiredMixin, View):
         products = []
         match = Match.objects.filter(id = id).first()
         matched_products = MatchedProduct.objects.filter(match = match)
-        for x in range(len(matched_products)):
-            if (matched_products[x].product_one in products) != True:
-                products.append(matched_products[x].product_one)
-            if (matched_products[x].product_two in products) != True:
-                products.append(matched_products[x].product_two)
+        for match_product in matched_products:
+            if (match_product.product_one in products) != True:
+                if match_product.product_one.brand != None:
+                    match_product.product_one.brand = pipelines.getBrandName(match_product.product_one.brand, match_product.product_one.ecommerce_site)
+                products.append(match_product.product_one)
+            if (match_product.product_two in products) != True:
+                if match_product.product_two.brand != None:
+                    match_product.product_two.brand = pipelines.getBrandName(match_product.product_two.brand, match_product.product_two.ecommerce_site)
+                products.append(match_product.product_two)
+            
         context['match'] = match
         context['products'] = products
-        context['i'] = 1
         return render(request, self.template, context)
+    
+    def post(self, request, *args, **kwargs):
+        form = self.form(request.POST)
+        context = {
+            'form': form,
+        }
+        if not form.is_valid():
+            ic(form.errors)
+            return render(request, self.template, context)
+        match_id = form.cleaned_data.get('match_id')
+        product_id = form.cleaned_data.get('product_id')
+        try:
+            match = Match.objects.filter(id = match_id).first()
+            product = Product.objects.filter(id = product_id).first()
+            match_products = MatchedProduct.objects.filter(match = match)
+            match_products_one = match_products.filter(product_one = product)
+            match_products_two = match_products.filter(product_two = product)
+            if len(match_products_one) > 0:
+                for product_one in match_products_one:
+                    product_one.is_match = False
+            if len(match_products_two) > 0:
+                for product_two in match_products_two:
+                    product_two.is_match = False
+            return HttpResponseRedirect(reverse_lazy('scrape:match') + '/' + match_id)
+        except Exception as e:
+            logger.error(e)
+            return render(request, self.template, context)

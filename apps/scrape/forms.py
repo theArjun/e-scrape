@@ -31,8 +31,17 @@ class ProductQueryForm(forms.Form):
             raise forms.ValidationError('Please select a site')
 
 class MatchForm(forms.Form):
-    query = forms.CharField(label='Search', max_length=150)
-    site = forms.CharField(label='Site',
-                           max_length=100,
-                           required=True,
-                           widget=forms.HiddenInput())
+    match_id = forms.CharField(label='Match ID', max_length=150)
+    product_id = forms.CharField(label='Product ID', max_length=150)
+
+    def clean_match_id(self):
+        if match_id := self.cleaned_data.get('match_id'):
+            return match_id
+        else:
+            raise forms.ValidationError('Please enter a valid Match ID')
+
+    def clean_product_id(self):
+        if product_id := self.cleaned_data.get('product_id'):
+            return product_id
+        else:
+            raise forms.ValidationError('Please enter a valid Product ID')
