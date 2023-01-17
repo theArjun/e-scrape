@@ -162,14 +162,15 @@ class MatchView(LoginRequiredMixin, View):
         match = Match.objects.filter(id = id).first()
         matched_products = MatchedProduct.objects.filter(match = match)
         for match_product in matched_products:
-            if (match_product.product_one in products) != True:
-                if match_product.product_one.brand != None:
-                    match_product.product_one.brand = pipelines.getBrandName(match_product.product_one.brand, match_product.product_one.ecommerce_site)
-                products.append(match_product.product_one)
-            if (match_product.product_two in products) != True:
-                if match_product.product_two.brand != None:
-                    match_product.product_two.brand = pipelines.getBrandName(match_product.product_two.brand, match_product.product_two.ecommerce_site)
-                products.append(match_product.product_two)
+            if(match_product.is_match != False):
+                if (match_product.product_one in products) != True:
+                    if match_product.product_one.brand != None:
+                        match_product.product_one.brand = pipelines.getBrandName(match_product.product_one.brand, match_product.product_one.ecommerce_site)
+                    products.append(match_product.product_one)
+                if (match_product.product_two in products) != True:
+                    if match_product.product_two.brand != None:
+                        match_product.product_two.brand = pipelines.getBrandName(match_product.product_two.brand, match_product.product_two.ecommerce_site)
+                    products.append(match_product.product_two)
             
         context['match'] = match
         context['products'] = products
@@ -194,10 +195,12 @@ class MatchView(LoginRequiredMixin, View):
             if len(match_products_one) > 0:
                 for product_one in match_products_one:
                     product_one.is_match = False
+                    product_one.save()
             if len(match_products_two) > 0:
                 for product_two in match_products_two:
                     product_two.is_match = False
-            return HttpResponseRedirect(reverse_lazy('scrape:match') + '/' + match_id)
+                    product_two.save()
+            return HttpResponseRedirect(match_id)
         except Exception as e:
             logger.error(e)
             return render(request, self.template, context)
