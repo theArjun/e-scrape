@@ -159,6 +159,7 @@ class MatchView(LoginRequiredMixin, View):
         }
         context['id'] = id
         products = []
+        diff_per = 0
         match = Match.objects.filter(id = id).first()
         matched_products = MatchedProduct.objects.filter(match = match)
         for match_product in matched_products:
@@ -166,10 +167,32 @@ class MatchView(LoginRequiredMixin, View):
                 if (match_product.product_one in products) != True:
                     if match_product.product_one.brand != None:
                         match_product.product_one.brand = pipelines.getBrandName(match_product.product_one.brand, match_product.product_one.ecommerce_site)
+                    price_history = PriceHistory.objects.filter(product_id = match_product.product_one).order_by('-timestamp').first()
+                    old_price = float(price_history.price)
+                    price = float(match_product.product_one.price)
+                    if old_price != price:
+                        match_product.product_one.old_price = old_price
+                        if old_price > price:
+                            difference = old_price - price
+                        else:
+                            difference = price -old_price
+                        diff_per = difference / price * 100
+                    match_product.product_one.diff_per = diff_per
                     products.append(match_product.product_one)
                 if (match_product.product_two in products) != True:
                     if match_product.product_two.brand != None:
                         match_product.product_two.brand = pipelines.getBrandName(match_product.product_two.brand, match_product.product_two.ecommerce_site)
+                    price_history = PriceHistory.objects.filter(product_id = match_product.product_two).order_by('-timestamp').first()
+                    old_price = float(price_history.price)
+                    price = float(match_product.product_two.price)
+                    if old_price != price:
+                        match_product.product_two.old_price = old_price
+                        if old_price > price:
+                            difference = old_price - price
+                        else:
+                            difference = price -old_price
+                        diff_per = difference / price * 100
+                    match_product.product_two.diff_per = diff_per
                     products.append(match_product.product_two)
             
         context['match'] = match

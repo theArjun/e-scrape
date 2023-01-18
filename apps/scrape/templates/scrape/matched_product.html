@@ -22,9 +22,10 @@
             <th>S.N.</th>
             <th>Image</th>
             <th>Site</th>
-            <th>Price</th>
             <th>Vendor</th>
             <th>Brand</th>
+            <th>Price</th>
+            <th>% Difference</th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -46,9 +47,13 @@
                     <span class="badge bg-primary fw-bold card-text m-0">
                         {% endif %}
                     {{ product.ecommerce_site }}</span></td>
-                <td>{{ product.price }}</td>
                 <td>{{ product.vendor }}</td>
                 <td>{{ product.brand }}</td>
+                <td>{{ product.price }}
+                    <br>
+                    {{ product.old_price }}
+                </td>
+                <td>{{ product.diff_per }} %</td>
                 <td>
                     <!-- <button class="btn btn-success"><i class="fas fa-check"></i></button> -->
                     <button class="btn btn-danger" onclick="return unmatch('{{ product.id }}', '{{ match.id }}')">X</button>
