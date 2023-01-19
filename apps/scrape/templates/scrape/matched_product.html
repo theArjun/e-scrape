@@ -16,52 +16,77 @@
     <!-- <input type="hidden" id="product_id" form="match" value="">
     <input type="hidden" id="match_id" form="match" value="{{ match.id }}"> -->
 </form>
-<table class="table table-hover">
-    <thead>
-        <tr>
-            <th>S.N.</th>
-            <th>Image</th>
-            <th>Site</th>
-            <th>Vendor</th>
-            <th>Brand</th>
-            <th>Price</th>
-            <th>% Difference</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for product in products %}
-            <tr>
-                <td>{{ forloop.counter }}</td>
-                <td><img src="{{ product.image_link }}"
-                    alt="daraz"
-                    class="ps-2 pt-2 product-image"></td>
-                <td>
-                    {% if product.ecommerce_site == 'DARAZ' %}
-                    <span class="badge bg-warning fw-bold card-text m-0">
-                    {% elif product.ecommerce_site == 'BIZBAZAR' %}
-                    <span class="badge bg-danger fw-bold card-text m-0">
-                    {% elif product.ecommerce_site == 'AMAZON' %}
-                    <span class="badge bg-info fw-bold card-text m-0">
-                    {% else %}
-                    <span class="badge bg-primary fw-bold card-text m-0">
-                        {% endif %}
-                    {{ product.ecommerce_site }}</span></td>
-                <td>{{ product.vendor }}</td>
-                <td>{{ product.brand }}</td>
-                <td>{{ product.price }}
-                    <br>
-                    {{ product.old_price }}
-                </td>
-                <td>{{ product.diff_per }} %</td>
-                <td>
-                    <!-- <button class="btn btn-success"><i class="fas fa-check"></i></button> -->
-                    <button class="btn btn-danger" onclick="return unmatch('{{ product.id }}', '{{ match.id }}')">X</button>
-                </td>
-            </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="row">
+    <div class="col-4">
+        <input type="text" placeholder="Search vendor and brand" class="form-control icon-rtl">
+    </div>
+    <div class="col-2 mt-1">
+        <input type="checkbox" value="Daraz">
+        <span class="site-name">Daraz</span>
+    </div>
+    <div class="col-2 mt-1">
+        <input type="checkbox" value="Bizbazar">
+        <span class="site-name">Bizbazar</span>
+    </div>
+    <div class="col-2 mt-1">
+        <input type="checkbox" value="Sastodeal">
+        <span class="site-name">Sastodeal</span>
+    </div>
+    <div class="col-2 mt-1"> 
+        <input type="checkbox" value="Amazon">
+        <span class="site-name">Amazon</span>    
+    </div>
+</div>
+<div class="row mt-4">
+    <div class="col-12">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>S.N.</th>
+                    <th>Image</th>
+                    <th>Site</th>
+                    <th>Vendor</th>
+                    <th>Brand</th>
+                    <th>Price</th>
+                    <th>% Difference</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><img src="{{ product.image_link }}"
+                            alt="daraz"
+                            class="ps-2 pt-2 product-image"></td>
+                        <td>
+                            {% if product.ecommerce_site == 'DARAZ' %}
+                            <span class="badge bg-warning fw-bold card-text m-0">
+                            {% elif product.ecommerce_site == 'BIZBAZAR' %}
+                            <span class="badge bg-danger fw-bold card-text m-0">
+                            {% elif product.ecommerce_site == 'AMAZON' %}
+                            <span class="badge bg-info fw-bold card-text m-0">
+                            {% else %}
+                            <span class="badge bg-primary fw-bold card-text m-0">
+                                {% endif %}
+                            {{ product.ecommerce_site }}</span></td>
+                        <td>{{ product.vendor }}</td>
+                        <td>{{ product.brand }}</td>
+                        <td>{{ product.price }}
+                            <br>
+                            {{ product.old_price }}
+                        </td>
+                        <td>{{ product.diff_per }} %</td>
+                        <td>
+                            <!-- <button class="btn btn-success"><i class="fas fa-check"></i></button> -->
+                            <button class="btn btn-danger" onclick="return unmatch('{{ product.id }}', '{{ match.id }}')">X</button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 <!-- <div class="col-4 match-product-card">
 <div class="card rounded shadow mt-2 p-2">
     <div class="row">

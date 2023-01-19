@@ -55,3 +55,15 @@
 .match-form{
   display: none;
 }
+
+.site-name{
+  margin-left: 2px;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.icon-rtl {
+  padding-right: 25px;
+  background: url("https://static.thenounproject.com/png/101791-200.png") no-repeat right;
+  background-size: 20px;
+}
