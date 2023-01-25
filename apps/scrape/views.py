@@ -11,6 +11,8 @@ from django.http import (
 from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views import View
+from rest_framework import viewsets
+from rest_framework.response import Response
 
 from icecream import ic
 
@@ -26,6 +28,7 @@ from .models import (
 )
 from .logics import search_product
 from ecommerce import pipelines
+from .serializer import MatchSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -152,6 +155,17 @@ class MatchView(LoginRequiredMixin, View):
     form = MatchForm
     template = 'scrape/match.html'
 
+    def get_old_price(self, product):
+        price_history = PriceHistory.objects.filter(product_id = product).order_by('-timestamp').first()
+        return float(price_history.price)
+    
+    def get_diff_per(self, price, old_price):
+        if old_price > price:
+            difference = old_price - price
+        else:
+            difference = price - old_price
+        return difference    
+
     def get(self, request, id):
         form = self.form()
         context = {
@@ -167,31 +181,24 @@ class MatchView(LoginRequiredMixin, View):
                 if (match_product.product_one in products) != True:
                     if match_product.product_one.brand != None:
                         match_product.product_one.brand = pipelines.getBrandName(match_product.product_one.brand, match_product.product_one.ecommerce_site)
-                    price_history = PriceHistory.objects.filter(product_id = match_product.product_one).order_by('-timestamp').first()
-                    old_price = float(price_history.price)
+                    
+                    old_price = self.get_old_price(match_product.product_one)
                     price = float(match_product.product_one.price)
+                    
                     if old_price != price:
                         match_product.product_one.old_price = old_price
-                        if old_price > price:
-                            difference = old_price - price
-                        else:
-                            difference = price -old_price
-                        diff_per = difference / price * 100
+                        diff_per = self.get_diff_per(price, old_price)
                     match_product.product_one.diff_per = diff_per
                     products.append(match_product.product_one)
                 if (match_product.product_two in products) != True:
                     if match_product.product_two.brand != None:
                         match_product.product_two.brand = pipelines.getBrandName(match_product.product_two.brand, match_product.product_two.ecommerce_site)
-                    price_history = PriceHistory.objects.filter(product_id = match_product.product_two).order_by('-timestamp').first()
-                    old_price = float(price_history.price)
+                    
+                    old_price = self.get_old_price(match_product.product_two)
                     price = float(match_product.product_two.price)
                     if old_price != price:
                         match_product.product_two.old_price = old_price
-                        if old_price > price:
-                            difference = old_price - price
-                        else:
-                            difference = price -old_price
-                        diff_per = difference / price * 100
+                        diff_per = self.get_diff_per(price, old_price)
                     match_product.product_two.diff_per = diff_per
                     products.append(match_product.product_two)
             
@@ -227,3 +234,15 @@ class MatchView(LoginRequiredMixin, View):
         except Exception as e:
             logger.error(e)
             return render(request, self.template, context)
+
+class MatchViewSet(viewsets.ModelViewSet):
+    queryset = Match.objects.all()
+    serializer_class = MatchSerializer
+
+    def get(self, request, id):
+        queryset = Match.objects.filter(id = id)
+        return Response({"Message": "You got here"})
+
+    # def post(self, request, id):
+    #     queryset = Match.objects.all()
+    #     return Response({"Message": "You got here"}

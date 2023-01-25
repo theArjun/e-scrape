@@ -18,22 +18,23 @@
 </form>
 <div class="row">
     <div class="col-4">
-        <input type="text" placeholder="Search vendor and brand" class="form-control icon-rtl">
+        <input type="text" placeholder="Search vendor and brand" id="query" onkeyup="search()" class="form-control icon-rtl">
+        <input type="hidden" value="{{ products }}" id="product_list" name="product_list[]">
     </div>
     <div class="col-2 mt-1">
-        <input type="checkbox" value="Daraz">
+        <input type="checkbox" id="daraz" onclick="siteCheck()" value="Daraz">
         <span class="site-name">Daraz</span>
     </div>
     <div class="col-2 mt-1">
-        <input type="checkbox" value="Bizbazar">
+        <input type="checkbox" id="bizbazar" onclick="siteCheck()" value="Bizbazar">
         <span class="site-name">Bizbazar</span>
     </div>
     <div class="col-2 mt-1">
-        <input type="checkbox" value="Sastodeal">
+        <input type="checkbox" id="sastodeal" onclick="siteCheck()" value="Sastodeal">
         <span class="site-name">Sastodeal</span>
     </div>
     <div class="col-2 mt-1"> 
-        <input type="checkbox" value="Amazon">
+        <input type="checkbox" id="amazon" onclick="siteCheck()" value="Amazon">
         <span class="site-name">Amazon</span>    
     </div>
 </div>
@@ -54,7 +55,8 @@
             </thead>
             <tbody>
                 {% for product in products %}
-                    <tr>
+                <input type="hidden" id="product-id-{{ forloop.counter }}" value="{{ product.id }}">
+                    <tr id="data-row-{{product.id}}">
                         <td>{{ forloop.counter }}</td>
                         <td><img src="{{ product.image_link }}"
                             alt="daraz"
@@ -69,9 +71,15 @@
                             {% else %}
                             <span class="badge bg-primary fw-bold card-text m-0">
                                 {% endif %}
-                            {{ product.ecommerce_site }}</span></td>
-                        <td>{{ product.vendor }}</td>
-                        <td>{{ product.brand }}</td>
+                            {{ product.ecommerce_site }}
+                            <input type="hidden" id="site-{{ product.id }}" value="{{ product.ecommerce_site }}">
+                        </span></td>
+                        <td>{{ product.vendor }}
+                            <input type="hidden" id="vendor-{{ product.id }}" value="{{ product.vendor }}">
+                        </td>
+                        <td>{{ product.brand }}
+                            <input type="hidden" id="brand-{{ product.id }}" value="{{ product.brand }}">
+                        </td>
                         <td>{{ product.price }}
                             <br>
                             {{ product.old_price }}
@@ -124,6 +132,28 @@
 <!-- </div> -->
 
 <script>
+
+var product_list = []
+
+    window.onload = function() {
+        product_lists = document.getElementById('product_list').value
+        list = product_lists.replaceAll('<','"')
+        last_list = list.replaceAll('>','"')
+        last_list = JSON.parse(last_list)
+        for (i = 0; i < last_list.length; i++){
+            product = []
+            j = parseInt(i) + 1
+            product.id = document.getElementById('product-id-'+ j).value
+            product.brand = document.getElementById('brand-' + product.id).value
+            product.vendor = document.getElementById('vendor-' + product.id).value
+            product.site = document.getElementById('site-' + product.id).value
+            product.show = true
+            product_list.push(product)
+        }
+        // product_lists = last_list
+        console.log(product_list)
+    }
+
     function unmatch(product_id, match_id) {
         document.getElementById("id_product_id").value = product_id;
         document.getElementById("id_match_id").value = match_id;
@@ -131,5 +161,61 @@
         // console.log(document.getElementById("match_id").value)
        
         document.forms["match"].submit();
+    } 
+
+    function search(){
+        query = document.getElementById('query').value.toLowerCase()
+        for (i = 0; i < product_list.length; i++){
+            vendor = product_list[i].vendor.toLowerCase()
+            brand = product_list[i].brand.toLowerCase()
+            data = document.getElementById('data-row-' + product_list[i].id)
+            if((vendor.includes(query)) || (brand.includes(query))){
+                product_list[i].show = true
+                data.classList.remove('hide')
+            } else{
+                product_list[i].show = false
+                data.classList.add('hide')
+            }
+        }
+    }
+
+    function siteCheck(){
+        for(i = 0; i < product_list.length; i++){
+            data = document.getElementById('data-row-' + product_list[i].id)
+            if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'daraz')){
+                console.log('got here')
+                if(document.getElementById('daraz').checked === true){
+                    product_list[i].show = true
+                    data.classList.remove('hide')
+                } else{
+                    product_list[i].show = false
+                    data.classList.add('hide')
+                }
+            } else if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'bizbazar')){
+                if(document.getElementById('bizbazar').checked){
+                    product_list[i].show = true
+                    data.classList.remove('hide')
+                } else{
+                    product_list[i].show = false
+                    data.classList.add('hide')
+                }
+            } else if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'sastodeal')){
+                if(document.getElementById('sastodeal').checked){
+                    product_list[i].show = true
+                    data.classList.remove('hide')
+                } else{
+                    product_list[i].show = false
+                    data.classList.add('hide')
+                }
+            } else if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'amazon')){
+                if(document.getElementById('amazon').checked){
+                    product_list[i].show = true
+                    data.classList.remove('hide')
+                } else{
+                    product_list[i].show = false
+                    data.classList.add('hide')
+                }
+            }
+        }
     }
 </script>
