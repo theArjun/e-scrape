@@ -180,42 +180,55 @@ var product_list = []
     }
 
     function siteCheck(){
-        for(i = 0; i < product_list.length; i++){
-            data = document.getElementById('data-row-' + product_list[i].id)
-            if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'daraz')){
-                console.log('got here')
-                if(document.getElementById('daraz').checked === true){
-                    product_list[i].show = true
-                    data.classList.remove('hide')
-                } else{
-                    product_list[i].show = false
-                    data.classList.add('hide')
-                }
-            } else if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'bizbazar')){
-                if(document.getElementById('bizbazar').checked){
-                    product_list[i].show = true
-                    data.classList.remove('hide')
-                } else{
-                    product_list[i].show = false
-                    data.classList.add('hide')
-                }
-            } else if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'sastodeal')){
-                if(document.getElementById('sastodeal').checked){
-                    product_list[i].show = true
-                    data.classList.remove('hide')
-                } else{
-                    product_list[i].show = false
-                    data.classList.add('hide')
-                }
-            } else if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'amazon')){
-                if(document.getElementById('amazon').checked){
-                    product_list[i].show = true
-                    data.classList.remove('hide')
-                } else{
-                    product_list[i].show = false
-                    data.classList.add('hide')
+        var query = document.getElementById('query').value.toLowerCase()
+        var daraz = document.getElementById('daraz').checked
+        var bizbazar = document.getElementById('bizbazar').checked
+        var sastodeal = document.getElementById('sastodeal').checked
+        var amazon = document.getElementById('amazon').checked
+        this.search()
+        if((daraz === true) || (bizbazar === true) || (sastodeal === true) || (amazon === true)) {
+            for(i = 0; i < product_list.length; i++){
+                data = document.getElementById('data-row-' + product_list[i].id)
+                if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'daraz')){
+                    if(daraz === true){
+                        product_list[i].show = true
+                        data.classList.remove('hide')
+                    } else{
+                        product_list[i].show = false
+                        data.classList.add('hide')
+                    }
+                } else if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'bizbazar')){
+                    if(bizbazar === true){
+                        product_list[i].show = true
+                        data.classList.remove('hide')
+                    } else{
+                        product_list[i].show = false
+                        data.classList.add('hide')
+                    }
+                } else if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'sastodeal')){
+                    if(sastodeal === true){
+                        product_list[i].show = true
+                        data.classList.remove('hide')
+                    } else{
+                        product_list[i].show = false
+                        data.classList.add('hide')
+                    }
+                } else if((product_list[i].show === true) && (product_list[i].site.toLowerCase() == 'amazon')){
+                    if(amazon === true){
+                        product_list[i].show = true
+                        data.classList.remove('hide')
+                    } else{
+                        product_list[i].show = false
+                        data.classList.add('hide')
+                    }
                 }
             }
+        } else {
+                for(i = 0; i < product_list.length; i++){
+                    data = document.getElementById('data-row-' + product_list[i].id)
+                    product_list[i].show = true
+                    data.classList.remove('hide')
+                }      
         }
     }
 </script>
