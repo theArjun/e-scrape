@@ -15,6 +15,6 @@ urlpatterns = [
          views.ChartDataAPIView.as_view(),
          name='chart_data'),
     path('', views.ProductSearchView.as_view(), name='product_search'),
-    path('match/<int:id>', views.MatchView.as_view(), name = 'match'),
+    path('match/<int:id>/change/', views.MatchView.as_view(), name = 'match'),
     path('', include(router.urls))
 ]

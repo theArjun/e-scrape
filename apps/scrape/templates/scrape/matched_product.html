@@ -18,23 +18,23 @@
 </form>
 <div class="row">
     <div class="col-4">
-        <input type="text" placeholder="Search vendor and brand" id="query" onkeyup="search()" class="form-control icon-rtl">
+        <input type="text" placeholder="Search vendor and brand" id="query" onkeyup="filter()" class="form-control icon-rtl">
         <input type="hidden" value="{{ products }}" id="product_list" name="product_list[]">
     </div>
     <div class="col-2 mt-1">
-        <input type="checkbox" id="daraz" onclick="siteCheck()" value="Daraz">
+        <input type="checkbox" id="daraz" onclick="filter()" value="Daraz">
         <span class="site-name">Daraz</span>
     </div>
     <div class="col-2 mt-1">
-        <input type="checkbox" id="bizbazar" onclick="siteCheck()" value="Bizbazar">
+        <input type="checkbox" id="bizbazar" onclick="filter()" value="Bizbazar">
         <span class="site-name">Bizbazar</span>
     </div>
     <div class="col-2 mt-1">
-        <input type="checkbox" id="sastodeal" onclick="siteCheck()" value="Sastodeal">
+        <input type="checkbox" id="sastodeal" onclick="filter()" value="Sastodeal">
         <span class="site-name">Sastodeal</span>
     </div>
     <div class="col-2 mt-1"> 
-        <input type="checkbox" id="amazon" onclick="siteCheck()" value="Amazon">
+        <input type="checkbox" id="amazon" onclick="filter()" value="Amazon">
         <span class="site-name">Amazon</span>    
     </div>
 </div>
@@ -163,6 +163,11 @@ var product_list = []
         document.forms["match"].submit();
     } 
 
+    function filter(){
+        this.search()
+        this.siteCheck()
+    }
+
     function search(){
         query = document.getElementById('query').value.toLowerCase()
         for (i = 0; i < product_list.length; i++){
@@ -185,7 +190,7 @@ var product_list = []
         var bizbazar = document.getElementById('bizbazar').checked
         var sastodeal = document.getElementById('sastodeal').checked
         var amazon = document.getElementById('amazon').checked
-        this.search()
+        // this.search()
         if((daraz === true) || (bizbazar === true) || (sastodeal === true) || (amazon === true)) {
             for(i = 0; i < product_list.length; i++){
                 data = document.getElementById('data-row-' + product_list[i].id)
@@ -224,11 +229,13 @@ var product_list = []
                 }
             }
         } else {
+            if(query == '') {
                 for(i = 0; i < product_list.length; i++){
                     data = document.getElementById('data-row-' + product_list[i].id)
                     product_list[i].show = true
                     data.classList.remove('hide')
-                }      
+                }
+            }      
         }
     }
 </script>
