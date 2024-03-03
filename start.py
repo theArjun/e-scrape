@@ -10,11 +10,11 @@ APPS_MIGRATIONS_PATH = [
 os.system('psql -U postgres -c "DROP DATABASE IF EXISTS ecommerce_scrape;"')
 os.system('psql -U postgres -c "CREATE DATABASE ecommerce_scrape;"')
 
-for path in APPS_MIGRATIONS_PATH:
-    directory = Path(path)
-    for file in directory.iterdir():
-        if file.is_file():
-            file.unlink()
+# for path in APPS_MIGRATIONS_PATH:
+#     directory = Path(path)
+#     for file in directory.iterdir():
+#         if file.is_file():
+#             file.unlink()
 
 os.system('python manage.py makemigrations users scrape')
 os.system('python manage.py migrate')
