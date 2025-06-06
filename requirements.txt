@@ -4,7 +4,7 @@ isort==5.10.1
 yapf==0.32.0
 
 # Global Requirements
-django==3.2.15
+django==4.2.22
 django_baton==2.4.1
 django-extensions==3.2.1
 django-fsm==2.8.1
