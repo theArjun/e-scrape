@@ -17,7 +17,7 @@ pillow==9.2.0
 psycopg2-binary==2.9.3
 pyopenssl==22.0.0
 requests==2.28.1
-scrapy==2.6.2
+scrapy==2.13.4
 scrapy-djangoitem==1.1.1
 python-decouple==3.6
 yaspin==2.2.0
